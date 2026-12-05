@@ -381,5 +381,19 @@ import EpRigidity.Proofs.V4.MoOSLPerm
 import EpRigidity.Proofs.V4.MoOSLRand
 import EpRigidity.Proofs.V4.MoParity
 import EpRigidity.Proofs.V4.MoThm
+import EpRigidity.Proofs.V5.K2BlockContra
+import EpRigidity.Proofs.V5.K2BlockDecomp
+import EpRigidity.Proofs.V5.K2BlockMain
+import EpRigidity.Proofs.V5.K2BlockSys
+import EpRigidity.Proofs.V5.K2BlockTest
+import EpRigidity.Proofs.V5.K2BlockWindow
+import EpRigidity.Proofs.V5.K2Prod
+import EpRigidity.Proofs.V5.K2ProdSys
+import EpRigidity.Proofs.V5.K2ThmBasic
+import EpRigidity.Proofs.V5.K2ThmHolds
+import EpRigidity.Proofs.V5.K2ThmMain
+import EpRigidity.Proofs.V5.K2ThmTarget
+import EpRigidity.Proofs.V5.K2ProdRank
+import EpRigidity.Proofs.V5.K2ProdTest
 /-! Aggregate of all proof modules.  Building this file checks the whole development, and
 `#print axioms` for every `*_holds` theorem can be run in a file that imports it. -/

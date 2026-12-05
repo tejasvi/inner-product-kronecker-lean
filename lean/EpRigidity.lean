@@ -41,3 +41,6 @@ import EpRigidity.Statements.S7RD
 import EpRigidity.Statements.S7RDm
 import EpRigidity.Statements.S5SC
 import EpRigidity.Statements.S3Mo
+import EpRigidity.Defs.Monomial
+import EpRigidity.HypothesesV5
+import EpRigidity.Statements.S5K2
