@@ -2,7 +2,7 @@
 
 This Lean 4 development formalizes results of the paper *Lower bounds for inner product and
 Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth*. This file
-covers all 166 statements of the development. For each one it gives the corresponding result of the
+covers all 189 statements of the development. For each one it gives the corresponding result of the
 paper (with the paper's numbering), the theorem that proves it, its module, the named hypotheses it
 takes, and the axioms it uses.
 
@@ -16,29 +16,38 @@ statements are in
   paper),
 * `EpRigidity/Statements/S5Rig.lean`, `S5Extra.lean`, `S5SC.lean` and `S5K2.lean` (`unb_*`, Remark
   5.6, Corollaries 5.12–5.14, Proposition 5.16 and Section 5.7 of the paper),
+* `EpRigidity/Statements/S5C11.lean` (`unb_*`, Section 5.8 of the paper),
 * the fifteen files `EpRigidity/Statements/S7*.lean` (`tp_*`, `nc_*`, `ncm_*`, Sections 7.1–7.8 and
   7.10–7.17 of the paper, including Theorem 7.59 with the constant `82`),
+* `EpRigidity/Statements/S8WP.lean` (`wp_*`, in the namespace `WP`, Section 8 of the paper),
 * `EpRigidity/Statements/PaperII.lean` (`II_*`). These are additional statements, which are not
-  results of the paper (§23). Several of them are used in the proofs of the results of Section 5.
+  results of the paper (§25). Several of them are used in the proofs of the results of Section 5.
+  One statement of `S8WP.lean`, `wp_ant26_Aa_bounds`, is also an additional statement: a bound from
+  the cited preprint [Ant26] that the paper assumes and the development proves (§25).
 
-All 166 statements are proved, and each proof uses only the axioms `propext`, `Classical.choice`
-and `Quot.sound`. Results of the cited preprints enter only as named `Prop`s, taken as explicit
-hypotheses of the statements (§3), never as axioms. One result of the paper itself, Lemma 5.18
-(density), which the paper proves with linear algebraic groups and their Lie algebras, is not
-formalized; it enters in the same way, as the explicit premise `unb_lem_K2dense` of the statements
-that use it (§3). All results of Sections 3.9, 3.10 and 7 are unconditional, as in the paper.
+All 189 statements are proved, and each proof uses only the axioms `propext`, `Classical.choice` and
+`Quot.sound`. Results of the cited preprints and of the cited literature enter only as named
+`Prop`s, taken as explicit hypotheses of the statements (§3), never as axioms. Two results of the
+paper itself are not formalized, and enter in the same way, as explicit premises of the statements
+that use them (§3): Lemma 5.18 (density), which the paper proves with linear algebraic groups and
+their Lie algebras (`unb_lem_K2dense`), and Lemma 5.27 (no ports), which the paper proves by
+inspecting the proof of a cited result and the statement of another (`unb_lem_noports`).
+Algorithms, multitape Turing machines and the word model of the counting algorithm cited in
+Section 8 are not formalized either: the statements about them that Sections 5.8 and 8 use are named
+hypotheses (§3.5, §3.7). All results of Sections 3.9, 3.10 and 7 are unconditional, as in the paper.
 
 **Contents.** 0. Building and checking · 1. Summary of all statements · 2. Files · 3. Hypotheses ·
 4. Models · 5. Results of Sections 2–6 and Theorem 7.59 in detail · 6. Theorem 3.3 (Theorem M),
 Corollary 3.6 and Corollary 4.6 · 7. Section 5 and Theorem 7.59 · 8. Sections 3.9 and 3.10 (growing
 weights; one-party lower bounds) · 9. Remark 5.6, Corollaries 5.12–5.14 and Proposition 5.16 · 10.
-Section 5.7 (Kronecker powers of every size) · 11. Sections 7.1–7.2 (linear covers and swap closure)
-· 12. Section 7.3 (regular gates, sparse heads, light sets) · 13. Section 7.4 (exact juntas) · 14.
-Section 7.5 (bounded heads) · 15. Section 7.6 (power-law bodies) · 16. Section 7.7 (summary for
-circuits) · 17. Section 7.8 (random power-law gates) · 18. Sections 7.10–7.14 (parity tops over flat
-and ramp gates) · 19. Section 7.15 (every modulus) · 20. Section 7.16 (the rank barrier) · 21.
-Random flat directions (Theorems 7.57 and 7.81, Sections 7.15 and 7.17) · 22. Differences between
-the paper and the Lean statements · 23. Additional statements · 24. Axioms
+Section 5.7 (Kronecker powers of every size) · 11. Section 5.8 (shifting and multiplication) · 12.
+Sections 7.1–7.2 (linear covers and swap closure) · 13. Section 7.3 (regular gates, sparse heads,
+light sets) · 14. Section 7.4 (exact juntas) · 15. Section 7.5 (bounded heads) · 16. Section 7.6
+(power-law bodies) · 17. Section 7.7 (summary for circuits) · 18. Section 7.8 (random power-law
+gates) · 19. Sections 7.10–7.14 (parity tops over flat and ramp gates) · 20. Section 7.15 (every
+modulus) · 21. Section 7.16 (the rank barrier) · 22. Random flat directions (Theorems 7.57 and 7.81,
+Sections 7.15 and 7.17) · 23. Section 8 (wire lower bounds against gates of large fan-in) · 24.
+Differences between the paper and the Lean statements · 25. Additional statements · 26. Axioms
 
 ---------------------------------------------------------------------------------------------------
 
@@ -62,22 +71,27 @@ the paper and the Lean statements · 23. Additional statements · 24. Axioms
   #print axioms unb_cor_rig_holds
   #print axioms tp_thm_T_holds
   #print axioms RandHC.tp_cor_hc_holds
+  #print axioms unb_cor_weth_holds
+  #print axioms WP.wp_thm_main_holds
   ```
   Theorems inside a namespace are written with it, as in the column "proof" of §1;
   `open EpRigidity` makes the prefix `EpRigidity.` unnecessary.
 * No `sorry`, `admit`, `axiom` declaration or `native_decide` occurs in the development.
-* Ten declarations, in eight proof modules, raise the elaboration time limit for themselves with
+* Twelve declarations, in ten proof modules, raise the elaboration time limit for themselves with
   `set_option maxHeartbeats N in` (`V3/DTFinal`, `V3/Nondeg`, `V4/HTRem3`, `V4/HTThm2`,
-  `V4/JuntaMain`, `V4/RandHC9`, `V5/K2BlockContra`, `V5/K2BlockMain`). This changes only the time
-  allowed for elaboration, not what the kernel checks.
+  `V4/JuntaMain`, `V4/RandHC9`, `V5/K2BlockContra`, `V5/K2BlockMain`, `V6/WPPartA`, `V6/WPPartB`).
+  This changes only the time allowed for elaboration, not what the kernel checks.
 
 ## 1. Summary of all statements
 
-The column "hypotheses" lists the named hypotheses (§3), and the premise `unb_lem_K2dense` (§3),
-that occur in the statement itself. They appear as premises, such as `PlanarPricesHyp → …`,
-`BB_F6 → …`, `∀ P, BB_F1_rect P → …` or `∀ P, RectPrices P → …`. "none" means that the statement
-is unconditional. In the column "axioms", "std" stands for exactly `propext`, `Classical.choice` and
-`Quot.sound` (§24). Modules are given relative to `EpRigidity/Proofs/`.
+The column "hypotheses" lists the named hypotheses (§3), and the premises `unb_lem_K2dense` and
+`unb_lem_noports` (§3), that occur in the statement itself. They appear as premises, such as
+`PlanarPricesHyp → …`, `BB_F6 → …`, `∀ P, BB_F1_rect P → …` or `∀ P, RectPrices P → …`. In Section
+5.8 the column also gives the assumption of the paper's statement ("assumes …"): that the class `𝒳`
+admits no ports, or variable-count Weak ETH. In Section 8 it also gives the numerical premises on
+the constants (`18 ≤ x₀`, `1 ≤ A_τ`, `1 ≤ κ`). "none" means that the statement takes no named
+hypothesis. In the column "axioms", "std" stands for exactly `propext`, `Classical.choice` and
+`Quot.sound` (§26). Modules are given relative to `EpRigidity/Proofs/`.
 
 ### Results of the paper: Sections 2–6 and Theorem 7.59
 
@@ -110,8 +124,8 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `V3_upper` | Theorem 5.9 | `V3_upper_holds` | `V3/UpperC4.lean` | (a) `BB_F6`; (b) `BB_F7_two`; (c) `BB_F7_three` | std |
 | `V3_exact` | Corollary 5.10 (Theorem E) | `V3_exact_holds` | `V3/Exact.lean` | (a) `BB_F6`; (b) `ListPricesHyp`, `BB_F_L33` | std |
 | `V3_kron` | Corollary 5.11 | `V3_kron_holds` | `V3/KronFinal.lean` | `BB_F6` | std |
-| `V3_sc2` | Proposition 5.15, partial (§22) | `V3_sc2_holds` | `V3/Exact.lean` | `BB_F6` | std |
-| `V3_sc` | Proposition 5.16, partial (§22) | `V3_sc_holds` | `V3/Exact.lean` | `BB_F7_two` | std |
+| `V3_sc2` | Proposition 5.15, partial (§24) | `V3_sc2_holds` | `V3/Exact.lean` | `BB_F6` | std |
+| `V3_sc` | Proposition 5.16, partial (§24) | `V3_sc_holds` | `V3/Exact.lean` | `BB_F7_two` | std |
 | `I_11` | Lemma 6.3 | `I_11_holds` | `Rect2.lean` | none | std |
 | `I_12` | Lemma 6.5 | `I_12_holds` | `ModPoly.lean` | none | std |
 | `I_13` | Theorem 6.8(a)–(c) | `I_13_holds` | `IP2.lean` | `PlanarPricesHyp` | std |
@@ -123,9 +137,9 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `I_14` | Theorem 6.12 (Boolean inner product in Theorem D) | `I_14_holds` | `Final.lean` | `PlanarPricesHyp` | std |
 | `I_14_asymptotic` | Corollary 6.13 | `I_14_asymptotic_holds` | `Final.lean` | `PlanarPricesHyp` | std |
 | `I_14_quantifier` | Section 6.6, remark "The modulus must be fixed" (not in Table 3) | `I_14_quantifier_holds` | `Sep.lean` | none | std |
-| `V3_DT` | Theorem 7.59 (Compression), with the constant `256` in place of `17.6` (§22) | `DT.V3_DT_holds` | `V3/DTFinal.lean` | none | std |
+| `V3_DT` | Theorem 7.59 (Compression), with the constant `256` in place of `17.6` (§24) | `DT.V3_DT_holds` | `V3/DTFinal.lean` | none | std |
 | `V3_DT_asymp` | Theorem 7.59, "in particular" clause | `DT.V3_DT_asymp_holds` | `V3/DTFinal.lean` | none | std |
-| `nc_thm_DT82` | Theorem 7.59 (Compression), with the constant `82` in place of `17.6` (§22) | `nc_thm_DT82_holds` | `V4/DT82Final.lean` | none | std |
+| `nc_thm_DT82` | Theorem 7.59 (Compression), with the constant `82` in place of `17.6` (§24) | `nc_thm_DT82_holds` | `V4/DT82Final.lean` | none | std |
 
 ### Results of the paper: Sections 3.9 and 3.10 (§8)
 
@@ -161,7 +175,22 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `unb_rem_K2factor` | the remark on `q = 2` after Corollary 5.22 | `unb_rem_K2factor_holds` | `V5/K2Prod.lean` | none | std |
 | `unb_rem_K2rankone` | the remark on matrices of rank one after Corollary 5.22 | `unb_rem_K2rankone_holds` | `V5/K2ProdRank.lean` | none | std |
 
-### Results of the paper: Sections 7.1–7.8 (§11–§17)
+### Results of the paper: Section 5.8 (§11)
+
+| statement | result of the paper | proof | module | hypotheses | axioms |
+|---|---|---|---|---|---|
+| `unb_thm_netshift` | Theorem 5.28 | `unb_thm_netshift_holds` | `V6/C11Final.lean` | `INT_S71_price`, `unb_lem_noports`; assumes `¬ AdmitsPorts 𝒳` | std |
+| `unb_rem_coding` | Remark 5.30, first sentence | `unb_rem_coding_holds` | `V6/C11Final.lean` | `INT_S71_price` | std |
+| `unb_cor_shift` | Corollary 5.31 | `unb_cor_shift_holds` | `V6/C11Final.lean` | `INT_S71_price`, `unb_lem_noports`; assumes `¬ AdmitsPorts 𝒳` | std |
+| `unb_rem_fanin` | Remark 5.32 | `unb_rem_fanin_holds` | `V6/C11Final.lean` | `INT_S71_price`, `unb_lem_noports`; assumes `¬ AdmitsPorts 𝒳` | std |
+| `unb_cor_mult` | Corollary 5.33 | `unb_cor_mult_holds` | `V6/C11Final.lean` | `INT_S71_price`, `unb_lem_noports`; assumes `¬ AdmitsPorts 𝒳` | std |
+| `unb_thm_shiftupper` | Theorem 5.34 | `unb_thm_shiftupper_holds` | `V6/C11UpFinal.lean` | `DFT_T71`; `SS_mult` for part (ii) | std |
+| `unb_def_exponent_iff` | Definition 5.35, the claim "that is" | `unb_def_exponent_iff_holds` | `V6/C11UpFinal.lean` | none | std |
+| `unb_cor_weth` | Corollary 5.36 | `unb_cor_weth_holds` | `V6/C11UpFinal.lean` | `INT_S71_price`, `INT_L82`, `DFT_T71`, `SS_mult`; assumes `WeakETH L` | std |
+| `unb_thm_shiftdich` | Corollary 5.38 | `unb_thm_shiftdich_holds` | `V6/C11Final.lean` | `INT_S71_price`, `unb_lem_noports`, `INT_T71`, `AlgMono`, `AlgSparse`, `Cruz_inverse_rate` | std |
+| `unb_rem_shiftdich` | Remark 5.39, the sentences that follow from the proof of Corollary 5.38 | `unb_rem_shiftdich_holds` | `V6/C11Final.lean` | `INT_S71_price`, `unb_lem_noports`, `INT_T71`, `AlgMono`, `AlgSparse`, `Cruz_inverse_rate`; assumes, as the remark does, that for every `c > 0` one of the four problems has small circuits infinitely often | std |
+
+### Results of the paper: Sections 7.1–7.8 (§12–§18)
 
 | statement | result of the paper | proof | module | hypotheses | axioms |
 |---|---|---|---|---|---|
@@ -173,7 +202,7 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `tp_lem_swap` | Lemma 7.9 | `FrameClosure.tp_lem_swap_holds` | `V4/FrameClosure.lean` | none | std |
 | `tp_lem_clique` | Lemma 7.10 | `FrameClique.tp_lem_clique_holds` | `V4/FrameClique.lean` | none | std |
 | `tp_lem_act_a` | Lemma 7.11(a) | `tp_lem_act_a_holds` | `V4/ActLemma.lean` | none | std |
-| `tp_lem_act_b` | Lemma 7.11(b) (§22) | `tp_lem_act_b_holds` | `V4/ActLemma.lean` | none | std |
+| `tp_lem_act_b` | Lemma 7.11(b) (§24) | `tp_lem_act_b_holds` | `V4/ActLemma.lean` | none | std |
 | `tp_lem_act_c` | Lemma 7.11(c) | `tp_lem_act_c_holds` | `V4/ActLemma.lean` | none | std |
 | `tp_lem_swap_grid` | Lemma 7.12 | `FrameSwapGrid.tp_lem_swap_grid_holds` | `V4/FrameSwapGrid.lean` | none | std |
 | `tp_rem_sg` | Remark 7.13, first sentence | `tp_rem_sg_holds` | `V4/ActFinal.lean` | none | std |
@@ -217,20 +246,20 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `tp_rem_hc` | Remark 7.52(c), its exact claim | `RemHC.tp_rem_hc_holds` | `V4/RemHCNum.lean` | none | std |
 | `tp_rem_q2` | Remark 7.53(i)–(iii) | `RemHC.tp_rem_q2_holds` | `V4/RemHCFinal.lean` | none | std |
 
-### Results of the paper: Sections 7.10–7.17 (§18–§21)
+### Results of the paper: Sections 7.10–7.17 (§19–§22)
 
 | statement | result of the paper | proof | module | hypotheses | axioms |
 |---|---|---|---|---|---|
 | `nc_thm_FS` | Theorem 7.54 | `nc_thm_FS_holds` | `V4/RampsFinal.lean` | none | std |
 | `nc_thm_FSp` | Theorem 7.55 | `nc_thm_FSp_holds` | `V4/RampsFinal.lean` | none | std |
 | `nc_thm_FL` | Theorem 7.56 | `nc_thm_FL_holds` | `V4/RampsFinal.lean` | none | std |
-| `nc_thm_RD` | Theorem 7.57; explicit constant `2.6·10⁻⁵` in place of `10⁻⁴` (§22) | `nc_thm_RD_holds` | `V4/RDMainFin.lean` | none | std |
-| `nc_cor_MIX` | Corollary 7.58, with `c = 2.6·10⁻⁵` (§22) | `nc_cor_MIX_holds` | `V4/RDMainMix.lean` | none | std |
+| `nc_thm_RD` | Theorem 7.57; explicit constant `2.6·10⁻⁵` in place of `10⁻⁴` (§24) | `nc_thm_RD_holds` | `V4/RDMainFin.lean` | none | std |
+| `nc_cor_MIX` | Corollary 7.58, with `c = 2.6·10⁻⁵` (§24) | `nc_cor_MIX_holds` | `V4/RDMainMix.lean` | none | std |
 | `nc_thm_SC` | Theorem 7.60 | `SCTheorem.nc_thm_SC_holds` | `V4/SCTheorem.lean` | none | std |
 | `nc_thm_M2` | Theorem 7.63 | `FrameBasic.nc_thm_M2_holds` | `V4/FrameBasic.lean` | none | std |
 | `nc_cor_additive` | Corollary 7.64 | `FrameAdditive.nc_cor_additive_holds` | `V4/FrameAdditive.lean` | none | std |
 | `nc_rem_sharp` | Remark 7.66, its exact claims | `SCSharp.nc_rem_sharp_holds` | `V4/SCSharp.lean` | none | std |
-| `nc_lem_flat` | Lemma 7.67, with the constant `20.5` in place of `4.4` (§22) | `nc_lem_flat_holds` | `V4/ActFinal.lean` | none | std |
+| `nc_lem_flat` | Lemma 7.67, with the constant `20.5` in place of `4.4` (§24) | `nc_lem_flat_holds` | `V4/ActFinal.lean` | none | std |
 | `nc_lem_sparse` | Lemma 7.68 | `nc_lem_sparse_holds` | `V4/RampsSparse.lean` | none | std |
 | `nc_lem_band` | Lemma 7.69 | `nc_lem_band_holds` | `V4/RampsBand.lean` | none | std |
 | `nc_lem_target` | Lemma 7.70 | `nc_lem_target_holds` | `V4/RampsTarget.lean` | none | std |
@@ -244,12 +273,12 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `ncm_lem_supp` | Lemma 7.78 | `ncm_lem_supp_holds` | `V4/ModmSupp.lean` | none | std |
 | `ncm_lem_add` | Lemma 7.79 | `ncm_lem_add_holds` | `V4/ModmTarget.lean` | none | std |
 | `ncm_lem_target` | Lemma 7.80 | `ncm_lem_target_holds` | `V4/ModmTarget.lean` | none | std |
-| `ncm_thm_RD` | Theorem 7.81; explicit constant `1.3·10⁻⁵` in place of `6·10⁻⁵` (§22) | `ncm_thm_RD_holds` | `V4/RDFinal.lean` | none | std |
-| `ncm_cor_MIX` | Corollary 7.82, with `c = 1.3·10⁻⁵` (§22) | `ncm_cor_MIX_holds` | `V4/RDFinal.lean` | none | std |
+| `ncm_thm_RD` | Theorem 7.81; explicit constant `1.3·10⁻⁵` in place of `6·10⁻⁵` (§24) | `ncm_thm_RD_holds` | `V4/RDFinal.lean` | none | std |
+| `ncm_cor_MIX` | Corollary 7.82, with `c = 1.3·10⁻⁵` (§24) | `ncm_cor_MIX_holds` | `V4/RDFinal.lean` | none | std |
 | `ncm_lem_rows` | Lemma 7.83 | `ncm_lem_rows_holds` | `V4/RDCoreRows.lean` | none | std |
 | `ncm_lem_MA` | Lemma 7.84 | `ncm_lem_MA_holds` | `V4/RDmMA.lean` | none | std |
 | `ncm_lem_comp` | Lemma 7.85 | `ncm_lem_comp_holds` | `V4/RDCoreCompB.lean` | none | std |
-| `ncm_thm_RDeq` | Theorem 7.86; explicit constant `4.0·10⁻⁶` in place of `1.8·10⁻⁵` (§22) | `ncm_thm_RDeq_holds` | `V4/RDEqFin.lean` | none | std |
+| `ncm_thm_RDeq` | Theorem 7.86; explicit constant `4.0·10⁻⁶` in place of `1.8·10⁻⁵` (§24) | `ncm_thm_RDeq_holds` | `V4/RDEqFin.lean` | none | std |
 | `nc_lem_PI` | Lemma 7.87 | `nc_lem_PI_holds` | `V4/RankPI.lean` | none | std |
 | `nc_lem_RB` | Lemma 7.88 | `nc_lem_RB_holds` | `V4/RankSlices.lean` | none | std |
 | `nc_prop_rank` | Proposition 7.89 | `nc_prop_rank_holds` | `V4/RankProp.lean` | none | std |
@@ -257,10 +286,29 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `nc_lem_MA` | Lemma 7.91 | `nc_lem_MA_holds` | `V4/RDMA5.lean` | none | std |
 | `nc_lem_T` | Lemma 7.92 | `nc_lem_T_holds` | `V4/RDT5.lean` | none | std |
 | `nc_lem_G` | Lemma 7.93 | `RDG.nc_lem_G_holds` | `V4/RDGFinal.lean` | none | std |
-| `nc_prop_DMA` | Proposition 7.94, with `20.5C` in place of `4.4C` (§22) | `nc_prop_DMA_holds` | `V4/RDCoreDMA.lean` | none | std |
+| `nc_prop_DMA` | Proposition 7.94, with `20.5C` in place of `4.4C` (§24) | `nc_prop_DMA_holds` | `V4/RDCoreDMA.lean` | none | std |
 | `nc_rd_move` | the claims of Steps 1(i) and 3 of the proof of Theorem 7.57 (not a numbered result) | `nc_rd_move_holds` | `V4/RDMove.lean` | none | std |
 
-### Additional statements, not results of the paper (§23)
+### Results of the paper: Section 8 (§23)
+
+The theorems are in the namespace `WP` (`WP.wp_thm_main_holds`, and so on).
+
+| statement | result of the paper | proof | module | hypotheses | axioms |
+|---|---|---|---|---|---|
+| `wp_thm_main` | Theorem 8.1 | `WP.wp_thm_main_holds` | `V6/WPMain.lean` | `wp_hyp_ant26_B`, `wp_hyp_ant26_Ab`, `wp_hyp_ant26_lemma8`, `wp_hyp_network_tau`, `wp_hyp_anet`, `wp_hyp_construction`, `wp_hyp_csp_len`, `wp_hyp_test_iii`, `wp_hyp_runA`, `wp_hyp_framework`; with `1 ≤ A_τ` and `1 ≤ κ` | std |
+| `wp_circuit_gates_le_wires` | the sentence after Definition 8.3: `\|F\| ≤ w(F)` | `WP.wp_circuit_gates_le_wires_holds` | `V6/WPCsp.lean` | none | std |
+| `wp_eq_desc` | the display after Definition 8.3 (the length of a description) | `WP.wp_eq_desc_holds` | `V6/WPTest.lean` | none | std |
+| `wp_normalize` | normalizing (the paragraph after Definition 8.3) | `WP.wp_normalize_holds` | `V6/WPNormalize.lean` | none | std |
+| `wp_lem_csp` | Lemma 8.5 (i)–(iii) | `WP.wp_lem_csp_holds` | `V6/WPCsp.lean` | none | std |
+| `wp_eq_levels` | the display after the quoted Theorem B of [Ant26], and the two sentences after it | `WP.wp_eq_levels_holds` | `V6/WPLevels.lean` | none (for `x₀ ≥ 18`) | std |
+| `wp_lem_test_i` | Lemma 8.8 (i) | `WP.wp_lem_test_i_holds` | `V6/WPTest.lean` | none | std |
+| `wp_lem_test_ii` | Lemma 8.8 (ii) | `WP.wp_lem_test_ii_holds` | `V6/WPTest.lean` | `wp_hyp_construction` | std |
+| `wp_lem_framework` | Lemma 8.9, only for the machine `𝒜` of the proof of Theorem 8.1 (weaker than the paper's lemma, §24) | `WP.wp_lem_framework_holds` | `V6/WPFramework.lean` | `wp_hyp_construction`, `wp_hyp_framework`; and the correctness of `𝒜`, the premise of Lemma 8.9 | std |
+| `wp_lem_network` | Lemma 8.11, its combinatorial claims | `WP.wp_lem_network_holds` | `V6/WPNetValue.lean` | none | std |
+| `wp_anet_correct` | the correctness of the network algorithm, before Proposition 8.12 | `WP.wp_anet_correct_holds` | `V6/WPNetValue.lean` | `wp_hyp_ant26_lemma8`, `wp_hyp_network_tau`, `wp_hyp_anet`; with `18 ≤ x₀` and `1 ≤ A_τ` | std |
+| `wp_prop_cost` | Proposition 8.12 | `WP.wp_prop_cost_holds` | `V6/WPCost.lean` | `wp_hyp_ant26_Ab`, `wp_hyp_ant26_lemma8`, `wp_hyp_network_tau`, `wp_hyp_anet`; with `18 ≤ x₀` and `1 ≤ A_τ` | std |
+
+### Additional statements, not results of the paper (§25)
 
 | statement | proof | module | hypotheses | axioms |
 |---|---|---|---|---|
@@ -279,6 +327,7 @@ is unconditional. In the column "axioms", "std" stands for exactly `propext`, `C
 | `II_13_identity` | `II_13_identity_holds` | `Ranked.lean` | none | std |
 | `II_13_transforms` | `II_13_transforms_holds` | `Ranked.lean` | none | std |
 | `II_13_cost` | `II_13_cost_holds` | `PaperIIProofs2.lean` | `BB_F7_two` | std |
+| `wp_ant26_Aa_bounds` | `WP.wp_ant26_Aa_bounds_holds` | `V6/WPLevels.lean` | none (for `x₀ ≥ 18`) | std |
 
 ### Reductions
 
@@ -312,28 +361,37 @@ which are themselves theorems with standard axioms:
 | `EpRigidity/Defs/Placements.lean` | three- and five-party tensors, `SpectralPoint3`, `SpectralPoint5`, the trivial-leg insertions, `listTensor`, `labelPAA`, `wirePO`, `triSemi`, `rectSemi`, `supSemi`, `ListFamily`, `ListFamily.Vminus`, `ListFamily.Vplus` (§7) |
 | `EpRigidity/Defs/Feedback.lean` | feedback systems `LinSystem`, `CsSet`, `RankSparse`, `RankRowSparse`, `fourierZ3` (§7) |
 | `EpRigidity/Defs/ModThr.lean` | `DirGate`, `IsFlat`, `bswap`, `SwapClosed`, `cW0`, `modDirTop` (§7) |
-| `EpRigidity/Defs/TP.lean` | the framework of Section 7 (§4, §11): level sets `OnLevel`, uniform probabilities `prXY`, `prLevel`, `prX`, threshold gates `ThrGate`, linear combinations `combo`, `VanishingProperty`, `lamQ`, `ComputesIPq`, moves (`IsMove`, `moveApply`, `Descending`, `Ascending`), jumps and cells (`delta`, `jumpT`, `deltaSet`, `cellKey`), `rho`, `IsActiveG`, `cW1` |
-| `EpRigidity/Defs/Ramps.lean` | cyclic ramps `ramp`, closeness to a slope `CloseToSlopeWith`, `CloseToSlope`, `GenericOffsets` (§4, §18) |
-| `EpRigidity/Defs/Torus.lean` | matrices on `ℤ_p × ℤ_p`: shifts `shift`, the operators `opE`, `opD`, `phiOp` over a commutative ring, `offsets`, `DistinctOffsets`, `Complete`, `stencil`, `UPhi`, `jumpTorus`, `rampZ`, `tnnz`, `OnDiagonals` (§4, §18, §19) |
+| `EpRigidity/Defs/TP.lean` | the framework of Section 7 (§4, §12): level sets `OnLevel`, uniform probabilities `prXY`, `prLevel`, `prX`, threshold gates `ThrGate`, linear combinations `combo`, `VanishingProperty`, `lamQ`, `ComputesIPq`, moves (`IsMove`, `moveApply`, `Descending`, `Ascending`), jumps and cells (`delta`, `jumpT`, `deltaSet`, `cellKey`), `rho`, `IsActiveG`, `cW1` |
+| `EpRigidity/Defs/Ramps.lean` | cyclic ramps `ramp`, closeness to a slope `CloseToSlopeWith`, `CloseToSlope`, `GenericOffsets` (§4, §19) |
+| `EpRigidity/Defs/Torus.lean` | matrices on `ℤ_p × ℤ_p`: shifts `shift`, the operators `opE`, `opD`, `phiOp` over a commutative ring, `offsets`, `DistinctOffsets`, `Complete`, `stencil`, `UPhi`, `jumpTorus`, `rampZ`, `tnnz`, `OnDiagonals` (§4, §19, §20) |
 | `EpRigidity/Defs/Monomial.lean` | monomial matrices `IsMonomialMat` and the words `monoWords A r = (𝒩A𝒩)^r` (§4, §10) |
+| `EpRigidity/Defs/Networks.lean` | the model of Section 5.8: multigraphs `MGraph`, rational vertex tables `Network` and their contraction, `eqProduct`, `shiftVec`, `shiftTensor`, `RealizesAllShifts`, placement spaces `PricedSpace`, Boolean circuits `BoolCircuit` (with `WF`, `FanInLE`, `topology`), problems `BoolProblem` (with `SolvedBy`, `minSize`), the four problems of Section 5.8 and their promise forms, `BoolLanguage`, `AlgLayer` (§4, §11) |
+| `EpRigidity/Defs/C11Notions.lean` | ports `AdmitsPorts`, variable-count Weak ETH `WeakETH`, and `PlaceConcl`, the conclusions of Lemma 5.25 (§3.5) |
+| `EpRigidity/Defs/WPModel.lean` | the model of Section 8: circuits `Circuit` (Definition 8.3, with `eval`, `wires`, `FaninLE`), circuit-CSPs `CircuitCSP` (Definition 8.4), the circuit-CSP `Circuit.csp` of Lemma 8.5, networks `Network` ([Ant26, Definitions 1 and 2]), the network `CircuitCSP.netOf` of Definition 8.10, the levels `levelK`, `levelE`, operation counts `CostModel` (§4, §23) |
+| `EpRigidity/Defs/WPWitness.lean` | construction circuits `RawCircuit` and `normalize`, decoders `Decoder`, the formula `ψ` (`PsiSat`) and `lexFirst`, the test circuits (`assemble`, `test`), description lengths `desc`, the data `WPData` with the witness language `WPData.L` (Definition 8.7), and `CostModel.ReportsUnsat` (§4, §23) |
 | `EpRigidity/Hypotheses.lean`, `EpRigidity/HypothesesV3.lean`, `EpRigidity/HypothesesV4.lean` | the named hypotheses (§3) |
 | `EpRigidity/HypothesesV5.lean` | the premise `unb_lem_K2dense`, the conclusion of Lemma 5.18 (§3) |
-| `EpRigidity/Statements/PaperI.lean`, `V2.lean`, `V3.lean`, `V3C.lean`, `PaperII.lean` | the statements of §5, §6, §7 and §23 |
+| `EpRigidity/HypothesesV6.lean` | the named hypotheses of Section 5.8 and the premise `unb_lem_noports`, Lemma 5.27 (§3.5, §3.6) |
+| `EpRigidity/HypothesesV6WP.lean` | the named hypotheses of Section 8 (§3.7) |
+| `EpRigidity/Statements/PaperI.lean`, `V2.lean`, `V3.lean`, `V3C.lean`, `PaperII.lean` | the statements of §5, §6, §7 and §25 |
 | `EpRigidity/Statements/S3Mw.lean`, `S3Mo.lean` | Sections 3.9 and 3.10 (§8) |
 | `EpRigidity/Statements/S5Rig.lean`, `S5Extra.lean`, `S5SC.lean` | Corollaries 5.12 and 5.13; Remark 5.6 and Corollary 5.14; Proposition 5.16 as an operation count (§9) |
 | `EpRigidity/Statements/S5K2.lean` | Section 5.7 (§10) |
-| `EpRigidity/Statements/S7Frame.lean`, `S7Act.lean` | Sections 7.1–7.2 (§11), with Lemma 7.38 (§17) and Theorem 7.63 and Corollary 7.64 (§18) in `S7Frame.lean` |
-| `EpRigidity/Statements/S7Flat.lean`, `S7Junta.lean`, `S7Heads.lean`, `S7HT.lean`, `S7Summary.lean` | Sections 7.3, 7.4, 7.5, 7.6 and 7.7 (§12–§16) |
-| `EpRigidity/Statements/S7Random.lean`, `S7HeavyCut.lean` | Section 7.8 (§17) |
-| `EpRigidity/Statements/S7Ramps.lean` | Theorems 7.54–7.56 and 7.60, Remark 7.66, Lemmas 7.67–7.70, Proposition 7.71, Remark 7.72, Lemma 7.73 (§18) |
-| `EpRigidity/Statements/S7Modm.lean`, `S7Rank.lean` | Sections 7.15 and 7.16 (§19, §20) |
-| `EpRigidity/Statements/S7RD.lean`, `S7RDm.lean` | random flat directions: Theorem 7.57, Corollary 7.58, Lemmas 7.91–7.93, Proposition 7.94 and Steps 1(i) and 3 of the proof of Theorem 7.57; Theorems 7.81 and 7.86, Corollary 7.82 and Lemmas 7.83–7.85 (§21) |
+| `EpRigidity/Statements/S5C11.lean` | Section 5.8 (§11) |
+| `EpRigidity/Statements/S7Frame.lean`, `S7Act.lean` | Sections 7.1–7.2 (§12), with Lemma 7.38 (§18) and Theorem 7.63 and Corollary 7.64 (§19) in `S7Frame.lean` |
+| `EpRigidity/Statements/S7Flat.lean`, `S7Junta.lean`, `S7Heads.lean`, `S7HT.lean`, `S7Summary.lean` | Sections 7.3, 7.4, 7.5, 7.6 and 7.7 (§13–§17) |
+| `EpRigidity/Statements/S7Random.lean`, `S7HeavyCut.lean` | Section 7.8 (§18) |
+| `EpRigidity/Statements/S7Ramps.lean` | Theorems 7.54–7.56 and 7.60, Remark 7.66, Lemmas 7.67–7.70, Proposition 7.71, Remark 7.72, Lemma 7.73 (§19) |
+| `EpRigidity/Statements/S7Modm.lean`, `S7Rank.lean` | Sections 7.15 and 7.16 (§20, §21) |
+| `EpRigidity/Statements/S7RD.lean`, `S7RDm.lean` | random flat directions: Theorem 7.57, Corollary 7.58, Lemmas 7.91–7.93, Proposition 7.94 and Steps 1(i) and 3 of the proof of Theorem 7.57; Theorems 7.81 and 7.86, Corollary 7.82 and Lemmas 7.83–7.85 (§22) |
 | `EpRigidity/Statements/S7DT.lean` | Theorem 7.59 with the constant `82` (§7) |
+| `EpRigidity/Statements/S8WP.lean` | Section 8 (§23) |
 | `EpRigidity/Proofs/*.lean` | the proofs; `Proofs/Final.lean` combines the reductions with the proved statements |
 | `EpRigidity/Proofs/M/*.lean` | the proof of Theorem M (14 files, §6) |
 | `EpRigidity/Proofs/V3/*.lean` | the proofs of the results of Section 5 and of Theorem 7.59 (31 files, §7) |
-| `EpRigidity/Proofs/V4/*.lean` | the proofs of the statements of §8, §9 and §11–§21 and of `nc_thm_DT82` (§7) (300 files), grouped by prefix as below |
+| `EpRigidity/Proofs/V4/*.lean` | the proofs of the statements of §8, §9 and §12–§22 and of `nc_thm_DT82` (§7) (300 files), grouped by prefix as below |
 | `EpRigidity/Proofs/V5/*.lean` | the proofs of the statements of §10 (Section 5.7): `K2Prod*.lean`, `K2Block*.lean` and `K2Thm*.lean` |
+| `EpRigidity/Proofs/V6/*.lean` | the proofs of the statements of §11 (Section 5.8: the 17 modules `C11*.lean`) and of §23 (Section 8: the 13 modules `WP*.lean`) |
 | `EpRigidity.lean` | imports the definitions, the hypotheses and the statements; a root of `lake build` |
 | `EpRigidity/All.lean` | imports every proof module; a root of `lake build` |
 
@@ -355,13 +413,14 @@ The modules of `EpRigidity/Proofs/V4/`:
 | `DT82*.lean` (2) | Theorem 7.59 with the constant `82` |
 | `Ramps*.lean` (14), `TorusOps.lean` | Sections 7.13–7.14 and Theorems 7.54–7.56; `TorusOps.lean` holds the general facts on shifts and on the operators `Φ` |
 | `Modm*.lean` (9), `Rank*.lean` (4) | Sections 7.15 and 7.16 |
-| `RDGauss*.lean` (3), `RDCore*.lean` (6), `RDMove.lean` | random flat directions (§21): standard Gaussians (densities, tails, conditioning on column multisets); the deterministic core (Proposition 7.94, Lemmas 7.83 and 7.85, the grid move of Step 3); Step 1(i) of the proof of Theorem 7.57 |
+| `RDGauss*.lean` (3), `RDCore*.lean` (6), `RDMove.lean` | random flat directions (§22): standard Gaussians (densities, tails, conditioning on column multisets); the deterministic core (Proposition 7.94, Lemmas 7.83 and 7.85, the grid move of Step 3); Step 1(i) of the proof of Theorem 7.57 |
 | `RDT*.lean` (5), `RDMA*.lean` (5), `RDmMA*.lean` (6), and the 17 modules `RDGChar`, `RDGCut`, `RDGFinal`, `RDGFourier`, `RDGGate*`, `RDGKernel`, `RDGLLT*`, `RDGLimits`, `RDGLogistic`, `RDGProb*`, `RDGTilt` | Lemmas 7.92, 7.91, 7.84 and 7.93 |
 | `RDMain*.lean` (12), `RDAsm*.lean` (12), `RDFinal.lean`, `RDEq*.lean` (8) | Theorem 7.57 and Corollary 7.58; Theorem 7.81 and Corollary 7.82; Theorem 7.86 |
 
-## 3. Hypotheses (`EpRigidity/Hypotheses.lean`, `EpRigidity/HypothesesV3.lean`, `EpRigidity/HypothesesV4.lean`, `EpRigidity/HypothesesV5.lean`)
+## 3. Hypotheses (`EpRigidity/Hypotheses.lean`, `EpRigidity/HypothesesV3.lean`, `EpRigidity/HypothesesV4.lean`, `EpRigidity/HypothesesV5.lean`, `EpRigidity/HypothesesV6.lean`, `EpRigidity/HypothesesV6WP.lean`)
 
-Two preprints are cited:
+For Sections 4–6 the paper cites two preprints (Sections 5.8 and 8 cite further works, §3.5 and
+§3.7):
 * [E] *Euclidean geometry in the asymptotic spectrum of tensors* (2026);
 * [F] *The logarithmic exponent of finite Fourier transforms* (2026).
 
@@ -588,7 +647,7 @@ orders, are proved in the development from the hypotheses above. They are not hy
 
 * `BB_F4_lower_WH`: [F, Theorem 1.1] for one block and the group `(ℤ/2)^m`. It says that every binary
   linear circuit for `H_m` over a field with `2 ≠ 0` has at least `c · 2^m · √m` gates, for an
-  absolute `c > 0`. It is used only by `II_5_char_ne_2` (§23).
+  absolute `c > 0`. It is used only by `II_5_char_ne_2` (§25).
 
 ### 3.4 A result of the paper taken as a premise (`EpRigidity/HypothesesV5.lean`)
 
@@ -610,6 +669,130 @@ def unb_lem_K2dense : Prop :=
 The paper's dimension estimate `dim 𝒳_{r+1} ≥ min(dim 𝒳_r + 1, q²)`, from which this conclusion
 follows, and the remark that transvections attain the bound `q² − q` are not formalized. Lemmas 5.17
 and 5.19 and Proposition 5.20 do not use the premise.
+
+### 3.5 Section 5.8 (`EpRigidity/HypothesesV6.lean`, `EpRigidity/Defs/C11Notions.lean`)
+
+Section 5.8 cites the preprints
+* [INT] *The logarithmic exponent of integer multiplication on tapes* (2026);
+* [F] *The logarithmic exponent of finite Fourier transforms* (2026), as in §3.1;
+* [HC] *Circuit lower bounds for Hamiltonian cycle and the permanent* (2026);
+* C. Cruz, *Almost-everywhere circuit lower bounds for E^NP from sparse 3-SAT algorithms*, research
+  note (2026);
+
+and the circuits of Schönhage and Strassen [SS71] (A. Schönhage and V. Strassen, *Schnelle
+Multiplikation großer Zahlen*, Computing 7 (1971)), in the form of [Weg87] (I. Wegener, *The
+Complexity of Boolean Functions*, Wiley–Teubner, 1987).
+
+The class of placement spaces is a parameter `𝒳 : Set PricedSpace` (§4), and the statements hold
+for every class that satisfies their premises; the intended instance is the class of [INT, §7.1].
+Algorithms are not formalized: the algorithmic layer `L : AlgLayer` (§4) records the needed notions
+as opaque predicates, and the statements hold for every layer that satisfies their premises. The
+notions quoted from [INT] are definitions in `EpRigidity/Defs/C11Notions.lean`:
+* `AdmitsPorts 𝒳`, "characteristic zero admits ports" ([INT, §7.1], quoted in the docstring): there
+  are symmetric regular multigraphs of arbitrarily large order, with a common bound on their
+  degrees, and a constant `C` such that `𝔼 d(x_U, x_V)² ≤ C 𝔼 d(x_I, x_J)²` for every placement of
+  every such graph in a member of `𝒳`;
+* `WeakETH L`, variable-count Weak ETH ([INT, §1]): `¬ L.sat (1 − δ)` for every `0 < δ < 1`;
+* `PlaceConcl 𝒳`, the conclusions (8.2) and (8.3) of [INT, Lemma 8.2], quoted in the docstring, for
+  every degree bound `D`, with the constant `C_D` and a threshold that may depend on `D` and `b`; the
+  point `o` serves only the omitted bound (8.4) and is dropped.
+
+The named hypotheses, each implied by the result it stands for:
+* `INT_S71_price 𝒳`: Lemma 5.23, the price comparison of [INT, §7.1]. For every member `X` of `𝒳`,
+  every network with edge widths `w` whose contraction is a product of equality wires, and every
+  placement `x`, the price of that product, each label placed at the site of its vertex, is at most
+  `∑_e w_e d(x_{src e}, x_{tgt e})`.
+* `INT_T71 𝒳 L`: Theorem 5.24, both sentences of [INT, Theorem 7.1]: if `𝒳` admits ports, then
+  `L.sat (1 − δ)` for some `δ > 0`; and under `WeakETH L`, `𝒳` admits no ports.
+* `INT_L82 𝒳 L`: Lemma 5.25, [INT, Lemma 8.2]: `WeakETH L → PlaceConcl 𝒳`. It is used only by
+  Corollary 5.36.
+* `DFT_T71`: Theorem 5.26, [F, Theorem 7.1], quoted in the docstring: for every `α > 1/2`, a
+  division-free circuit over `K` computes the `2n − 1` coefficients of the product of two
+  polynomials of length `n` with `O_α(n(1 + log n)^α)` operations, uniformly over all fields `K`. The
+  circuits are the arithmetic circuits `AGate` of `EpRigidity/Statements/S5Extra.lean`.
+* `SS_mult`: [Weg87, Chapter 3, Theorem 2.8], quoted in the docstring, for [SS71]: Boolean circuits
+  of fan-in two with at most `C L log L log log L` gates for the multiplication of two `L`-bit
+  integers, `L ≥ 4`. Only the size part is used. It is used by Theorem 5.34(ii) and Corollary 5.36.
+* `Cruz_inverse_rate L`: the theorem "Inverse sparse-SAT rate" of the research note of Cruz (§5,
+  quoted in the docstring), in the form in which the proof of Corollary 5.38 applies it: for
+  `0 < α < 1`, if `L.sparseSat α`, then some `W ∈ E^NP` needs fan-in-two circuits of at least
+  `c n^{1/α}` gates at every large length `n`. The note counts the noninput gates of circuits over
+  all binary functions; a fan-in-two circuit of this development converts into such a circuit with
+  at most one extra gate, so the bound holds with a smaller `c`.
+* `AlgMono L` and `AlgSparse L`: two steps of the proof of Corollary 5.38 at the level of algorithms,
+  quoted in the docstrings: running times `2^{O(v^α)}` increase with `α` ("decreasing `δ`, we may
+  assume `δ < 1`"), and the passage from `3`-SAT to width-three formulas with `V` variables and at
+  most `5V` clauses (`L.sat α → L.sparseSat α` for `0 < α < 1`).
+
+### 3.6 A second result of the paper taken as a premise (`EpRigidity/HypothesesV6.lean`)
+
+**`unb_lem_noports`: Lemma 5.27.** Lemma 5.27 of Section 5.8 is a result of the paper itself: if
+characteristic zero admits no ports, the conclusions of Lemma 5.25 hold. The paper proves it by
+inspecting the proof of [INT, Lemma 8.2] and the statement of [HC, Theorem 4.2]: the proof of
+[INT, Lemma 8.2] uses its hypothesis only to know that the members of `𝒳` form a class of Hadamard
+spaces without ports, to which the logarithmic obstruction of [HC, Theorem 4.2] applies. This
+argument is not formalized, and the lemma is an explicit premise:
+```lean
+def unb_lem_noports (𝒳 : Set PricedSpace) : Prop := ¬ AdmitsPorts 𝒳 → PlaceConcl 𝒳
+```
+It is a premise of exactly Theorem 5.28, Corollaries 5.31 and 5.33, Remark 5.32, Corollary 5.38 and
+Remark 5.39. Remark 5.30, Theorem 5.34, Definition 5.35 and Corollary 5.36 do not use it; Corollary
+5.36 takes Lemma 5.25 instead, which gives the same conclusions under Weak ETH. The auxiliary
+theorem `INT_L82_of_noports : INT_T71 𝒳 L → unb_lem_noports 𝒳 → INT_L82 𝒳 L` (`V6/C11Final.lean`)
+records the sentence of the paper that Weak ETH enters Lemma 5.25 only through Theorem 5.24; no
+statement uses it.
+
+### 3.7 Section 8 (`EpRigidity/HypothesesV6WP.lean`)
+
+Section 8 cites the counting algorithm for networks [Ant26] (*A 2^{o(n)} time algorithm for 3-SAT*,
+preprint, 2026), and, for Lemma 8.6, Žák's time hierarchy theorem, the local reductions of
+Jahanjou, Miles and Viola, and Williams's witness-circuit argument. Multitape Turing machines, the
+word model of [Ant26, §3] and the encodings are not formalized: operation counts, outputs of
+algorithms, lengths of descriptions of circuit-CSPs and step counts are data (`CostModel`,
+`WPData`, §4), constrained only by the hypotheses below, and the statements hold for all such data.
+Pieces ([Ant26, Definition 7]) are an opaque predicate `Pieces`. The named hypotheses:
+* `wp_hyp_ant26_B Pieces x₀`: [Ant26, Theorem B], with the choice of `x₀`: there are pieces with
+  parameters `(1/√2, c_B)`, and `x₀ ≥ 18` with `2^{x₀} ≥ c_B + 5`. In the proofs only `x₀ ≥ 18` is
+  used.
+* `wp_hyp_ant26_Ab x₀ M C₀`: [Ant26, Theorem A(b)]: the clique algorithm of level `ℓ`, on tables
+  with `|W_w| < 2^B`, uses at most `2^{e_ℓ K_ℓ² λ}(K_ℓ(λ + B))^{C₀K_ℓ²}` operations.
+* `wp_hyp_ant26_lemma8 x₀ M C₁`: [Ant26, Lemma 8], case (i), with the clique algorithm of
+  Theorem A(b): for every network on `[g]`, `g = 3K_ℓ⁸`, with parameters `P, B, τ` and total `U`,
+  whenever the clique algorithm uses at most `T` operations on the `(K, Λ)`-cliques with
+  `|W_w| < 2^{B'}` (`K = K_ℓ`, `Λ = ⌈(U + gP/K)/K²⌉`, `B' = ⌈2gP/K⌉ + g²B`), the procedure
+  outputs the value of the network within `(K^g + T 2^{2gP/K} τ)(g(P + B))^{C₁}` operations. The
+  premise is only this operation bound: that the clique algorithm outputs the values of the cliques
+  is part of [Ant26, Theorem A(b)], so the hypothesis follows from [Ant26, Lemma 8] and
+  [Ant26, Theorem A(b)] together.
+* `wp_hyp_construction W`: Lemma 8.6, the properties that are used: `d ≥ 1`, and for every
+  `n ≥ n₀`, `q(n) ≤ n + c log n`, the decoder `Dec_n` has at most `c n` gates, each of fan-in at
+  most two, and `ψ_n` is satisfiable exactly when `1^n ∈ H`. That `H ∈ NTIME(2^n) ∖ NTIME(2^{n/2})`
+  enters through `wp_hyp_framework`, and the construction time through `wp_hyp_test_iii`.
+* `wp_hyp_framework M W`: the nondeterministic step of the proof of Lemma 8.9. The machine `𝓜` of
+  that proof (on `1^n`, guess `ℓ ≤ n` and a description of at most `2^{n/4}` bits of a circuit `E`,
+  then compute `D_n^E` and run `𝒜` on `(ℓ, D_n^E)` under a clock of `2^{0.49n}` steps, and accept if
+  `𝒜` reports that `D_n^E` is unsatisfiable) runs in time `O(2^{n/2})`; since
+  `H ∉ NTIME(2^{n/2})`, it does not decide `H` on all large inputs.
+* `wp_hyp_network_tau M Aτ`: the algorithmic condition of Lemma 8.11, condition (iii) of [Ant26,
+  Definition 2] with `τ = A_τ |Φ|` after a preparation in time polynomial in `|Φ| + g`.
+* `wp_hyp_anet x₀ M k`: the network algorithm of level `ℓ` builds `𝒩_g(Φ)`, runs the procedure of
+  [Ant26, Lemma 8], and outputs `2^{n'}` times its output; its other steps take at most
+  `(|Φ| + g)^k` operations. This is the definition of `A_net` (its structure), at the machine level.
+  That it outputs `#Φ` (`wp_anet_correct`) and that it performs at most `2^𝓔` operations
+  (`wp_prop_cost`) are proved, not assumed.
+* `wp_hyp_runA M W κ`: the machine model: an algorithm of the word model that performs `T`
+  operations on inputs of length at most `T` is simulated by a multitape Turing machine within `T^κ`
+  steps for large `T`; with the second half of Lemma 8.5(iv), the machine `𝒜` on `(ℓ, D)` takes at
+  most `max(T₀, |Φ_D|^c + T)^κ` steps.
+* `wp_hyp_test_iii W`: Lemma 8.8(iii): checking a description of length `m_E` and computing `D_n^E`
+  take at most `(n + m_E)^{k₀}` steps.
+* `wp_hyp_csp_len M`: the first half of Lemma 8.5(iv): `|Φ_F| ≤ (q + w + 2)^c (1 + ∑_v 2^{d_v + 1})`.
+  The length of the description of a circuit-CSP is data, so this bound is an encoding-level
+  hypothesis.
+
+[Ant26, Theorem A(a)] is not assumed: the bounds `½ρ^ℓ ≤ e_ℓ ≤ 0.85ρ^ℓ` that the paper takes from it
+are proved from the recursions (`wp_ant26_Aa_bounds`), and its other parts follow from the
+recursions as well.
 
 ## 4. Models, as formalized
 
@@ -761,7 +944,7 @@ and 5.19 and Proposition 5.20 do not use the premise.
   * Conditional randomness. In Lemmas 7.11(b) and 7.15 and where they are applied, a real random
     variable `Z` independent of some coordinates of `x` is `Z = Z(ω, x)`, with `ω` uniform on a finite
     nonempty set `Ω` and independent of `x`, and `Z` depending on `x` only through the other
-    coordinates; probabilities are counts over `Ω × {0,1}^k` (§22).
+    coordinates; probabilities are counts over `Ω × {0,1}^k` (§24).
   * Asymptotic claims. A claim "`Pr[F ≠ 0] = o(1)` whenever `X → ∞` and `Y = o(Z)`", for fixed
     parameters, is stated uniformly: for every `η > 0` there are `δ > 0`, `M` and `k₁` such that
     `k ≥ k₁`, `X ≥ M` and `Y ≤ δZ` give `Pr[F ≠ 0] ≤ η`. This is equivalent to the sequential form.
@@ -819,12 +1002,71 @@ and 5.19 and Proposition 5.20 do not use the premise.
     have cuts in `𝒢` (`RDConfig`, `IsConfig`), with `A₀(θ) = {l ∈ A : |d_l| ≤ 2}` and `b(θ) = |A₀(θ)|`;
     `W_θ` uses the strict staircases `[v_l(i) − v_l(j) > d_l]` (`WθRD`, and `WθRDm` with
     multiplicities in `ℤ_m`). Conditioning on the multisets of column values of the gates of `A₀`
-    (`condProbG`) is rendered as for Lemma 7.43 (§17).
+    (`condProbG`) is rendered as for Lemma 7.43 (§18).
+* **Section 5.8: networks and placement spaces** (`Defs/Networks.lean`). A network is a finite
+  multigraph `MGraph V E` (loops and parallel edges allowed; `degree` counts edge ends, a loop
+  twice, and not the external bits) with rational vertex tables `Network G w L host`: the edge `e`
+  carries a string of `w e` bits, the external indices are one-bit labels `l ∈ L` at the vertices
+  `host l`, and the table of a vertex gives a rational number for each choice of the strings on its
+  edges and the bits of its labels. `Network.contract` fixes the external bits, multiplies the table
+  entries and sums over all edge strings. `shiftTensor s = ∑_w e_w ⊗ e_{shift_s(w)}`, on the labels
+  `Fin n ⊕ Fin n` of the terminals `a_j` and `t_k`, and `RealizesAllShifts G b a t` says that for
+  every `s ∈ ℤ/n` some tables with `b`-bit edges contract to it; the tables may depend on `s`, the
+  graph may not. A member of a class of placement spaces is a `PricedSpace`: sites, a distance, and
+  a price for rational tensors whose one-bit legs are placed at sites, invariant under renaming the
+  legs, additive for nonzero tensors, and normalized so that a one-bit wire between sites at
+  distance `d` has price `d`.
+* **Section 5.8: Boolean circuits and problems.** A `BoolCircuit ι o` is a list of gates, each with a
+  fan-in, sources (inputs, the constants `0` and `1`, or earlier gates) and an arbitrary Boolean
+  function of the source values, together with a source for each output; fan-out is unbounded and
+  the size is the number of gates. `WF` says that every source is valid, `FanInLE k` bounds the
+  fan-ins, and `topology` is the list of fan-ins and sources of the gates with the output sources. A
+  `BoolProblem` gives for each `n` input and output index types and a partial Boolean function;
+  `SolvedBy f n k C` says that `C` is well formed, has fan-in at most `k` and agrees with `f_n` on
+  its domain, and `minSize f n` is `s_f(n)`, the least size of such a circuit of fan-in two. The four
+  problems are `shiftProblem` (`SHIFT_n`), `noncycShiftProblem`, `f2MulProblem` and
+  `intMulProblem`, with numbers and coefficient vectors read least significant bit first; the
+  promise forms `f2MulPromise` and `intMulPromise` restrict the second operand to a monomial `z^s`,
+  resp. a power of two.
+* **Section 5.8: algorithms.** `AlgLayer` has three opaque predicates: `sat α` (a deterministic
+  algorithm decides `3`-SAT on `v` variables within `2^{O(v^α)}` bit operations times a polynomial in
+  the input length), `sparseSat α` (a single deterministic multitape machine decides width-three
+  formulas with `V` declared variables and at most `5V` clauses in time `V^{O(1)}2^{O(V^α)}`) and
+  `inENP W` (`W ∈ E^NP`, for a language `W : BoolLanguage`).
+* **Section 8: circuits and circuit-CSPs** (`Defs/WPModel.lean`). A `Circuit q` (Definition 8.3)
+  has `q` inputs and gates `0, …, m − 1` in a topological order; gate `i` has a fan-in `d ≥ 1`, an
+  ordered tuple of distinct predecessors among the earlier nodes (`Fin d ↪ Fin (q + i)`) and an
+  arbitrary function; one node is the output. There are no constant nodes, so every `Circuit` is
+  normalized in the sense of the paper. `wires` is `∑_v d_v` and `FaninLE φ` bounds every fan-in. A
+  `CircuitCSP` (Definition 8.4) is a list of constraints, each a nonempty tuple of distinct
+  variables with a truth table; `numSat` is `#Φ`, `sigma` is `σ(Φ)` and `maxArity` is `r(Φ)`.
+  `Circuit.csp` is `Φ_F` of Lemma 8.5, and `CircuitCSP.netOf g` is the network `𝒩_g(Φ)` of
+  Definition 8.10 (greedy clusters in the order of the constraints, tests between consecutive
+  occurrences of a variable). `Network g` holds the settings, weights and factors of [Ant26,
+  Definitions 1 and 2] with the value `Z` and the total `U`; `HasParams P B` is conditions (i) and
+  (ii) and the factorization identity, and condition (iii) is the opaque predicate
+  `CostModel.evalOK`. The levels `levelK x₀ ℓ = K_ℓ` and `levelE x₀ ℓ = e_ℓ` are defined by the
+  recursions of [Ant26, Theorem A] with `ρ = 1/√2`.
+* **Section 8: operation counts and machines.** `CostModel` holds, as data, the length `|Φ|` of the
+  description of a circuit-CSP, the predicate `evalOK`, and the operation counts and outputs of the
+  clique algorithm of level `ℓ`, of the procedure of [Ant26, Lemma 8] and of the network algorithm.
+  `WPData` (`Defs/WPWitness.lean`) holds `d`, `q(n)`, the threshold `n₀`, the unary language `H`
+  (`H n` for `1^n ∈ H`), the decoders `Dec_n` (`Decoder`: a construction circuit with designated
+  output nodes for the labels `v_j(i)` and the bits `b_j(i)`), and the step counts of multitape
+  Turing machines. Construction circuits (`RawCircuit`) allow constant nodes (gates of fan-in zero)
+  and repeated predecessors; `normalize` substitutes constants and merges repeated predecessors in
+  one pass in topological order and returns a constant or a `Circuit`. The test circuit
+  `WPData.test n E` is the normalization of the circuit of Lemma 8.8 assembled from `Dec_n`, three
+  copies of `E` and five fan-in-two gates. `ψ_n` (`Decoder.PsiSat`) and the witness language
+  `WPData.L` are defined from `Dec_n` (Definition 8.7), with the lexicographic order of `Lex` (labels
+  compared lexicographically, first bit most significant; assignments compared in the order of the
+  labels, `false < true`). `desc E` is the number of bits of the description of the display after
+  Definition 8.3, with a header of `5⌈log(N + w + 1)⌉ + 1` bits.
 
 ## 5. Results of Sections 2–6 and Theorem 7.59 in detail
 
 The results of Sections 3.9, 3.10, 5.7 and 7 other than Theorem 7.59, Remark 5.6, Corollaries
-5.12–5.14 and the operation count for Proposition 5.16 are described in §8–§21; Theorem 7.59 with the
+5.12–5.14 and the operation count for Proposition 5.16 are described in §8–§22; Theorem 7.59 with the
 constant `82` is described in §7.
 
 | statement | result | content (Lean form) | proof route |
@@ -850,7 +1092,7 @@ constant `82` is described in §7.
 | `V3_sc` | Proposition 5.16, partial | The ranked transform, the covering product, and the operation count with an explicit premise on the cost of polynomial multiplication (`II_13_*`). | `II_13_identity`, `II_13_transforms`, `II_13_cost` |
 | `I_11` | Lemma 6.3 | The matrices of THR, ETHR and ReLU gates and of conjunctions of THR and of ETHR gates: rectangle decompositions with the stated cost and size bounds. | rectangle decomposition by binary comparison |
 | `I_12` | Lemma 6.5 | A `MOD_p` gate on 0/1 inputs `z₁, …, z_s` equals a multilinear `P ∈ 𝔽_p[z]` of degree `≤ p−1` with at most `(s+1)^{p−1}` monomials. | Fermat's little theorem and multilinearization |
-| `I_13` | Theorem 6.8 | Inner product modulo two against depth-two threshold circuits, parts (a)–(c), for prime moduli, with the constants described in §22. | `H = J − 2 M_IP2`, `I_11`, `I_12`, `I_5` |
+| `I_13` | Theorem 6.8 | Inner product modulo two against depth-two threshold circuits, parts (a)–(c), for prime moduli, with the constants described in §24. | `H = J − 2 M_IP2`, `I_11`, `I_12`, `I_5` |
 | `I_13_sep` | Remark 6.9 | Exact ReLU networks with two hidden layers and at most `2k+1` units, and exact threshold networks with two hidden layers and `2k` units, for inner product modulo two. | explicit networks |
 | `I_15`, `I_15_two`, `I_15_G`, `I_15_upper` | Theorem 6.10 | The threshold analogue of the Razborov–Smolensky theorem for `MOD_p ∘ THR` (part (a) and its consequence for two residues), the bound for `G_q` (part (b)), and the identity behind the construction of part (d), `G_q ∈ MOD_q ∘ AND₂`. | `W = M_ω^{⊗k} = ∑_c ω^c M_{g_c}`, `I_3`, `I_11`, `I_12`, `I_5`; explicit identity |
 | `I_14` | Theorem 6.12 (Theorem D for Boolean inner product) | Parts (a)–(d), with `MOD_p` for `p` prime. | `R = J − M_IP`, `I_11`, `I_12` (sizes), `I_9` (depth two) |
@@ -1234,9 +1476,9 @@ The proofs are in `EpRigidity/Proofs/V3/`.
 * `nc_thm_DT82` is `V3_DT` with `82τ` in place of `256τ` in the denominator: under the same
   hypotheses, `N log₂(1 + 2Nk²) ≥ c⁰_W (k − 7 log₂ k − log₂(32μ/c⁰_W))/(82τ)`. It takes no
   hypothesis. The constant `82 = 4 · 20.5` comes from the activity bound `20.5τ` of Lemma 7.11(b)
-  (§11) in place of the bound `4.4τ` of Lemma 7.62; the paper notes after Lemma 7.62 that Lemma 7.11
+  (§12) in place of the bound `4.4τ` of Lemma 7.62; the paper notes after Lemma 7.62 that Lemma 7.11
   gives this bound with `20.5`. The statement is stronger than `V3_DT` and weaker than the paper's
-  `17.6` (§22). `V3_DT` and `V3_DT_asymp` are kept unchanged.
+  `17.6` (§24). `V3_DT` and `V3_DT_asymp` are kept unchanged.
 * Proof (`DT82Count`, `DT82Final`). The proof of `V3_DT` is generalized to any activity predicate
   for which inactive gates do not jump and, for each `y`, every gate is active for at most
   `κ/4 · 2^k` inputs `x`. For the activity `d ∈ (−rng(u), rng(u)]` and a `τ`-flat direction, Lemma
@@ -1495,7 +1737,7 @@ sketched in Remark 3.43 is proved inside the proof of `Mo_rem_parity`.
   `BB_F_L33`, there is an absolute `K₀` such that for every field `K`, `q ≥ 2`, every `B ∈ GL_q(K)`
   with `IsCoreBlockSum B` and every `k` with `k ≥ 2451q²` and `2k/q ≥ K₀`: if `B^{⊗k}` lies in the
   closure of `C_s(q^k)`, then `s ≥ (2^{−100} · 0.72/1600) · √(2/q) · q^k · √k`. The threshold `K₀`
-  replaces the paper's `m₁ = max(m₀, 112897)` (§22).
+  replaces the paper's `m₁ = max(m₀, 112897)` (§24).
 * `unb_thm_K2` (Theorem 5.21, Kronecker powers of every size). Assuming `unb_lem_K2dense`,
   `ListPricesHyp` and `BB_F_L33`, there are absolute constants `c₀ > 0` and `K₀` such that for every
   field `K`, `q ≥ 2` and nonmonomial `A ∈ GL_q(K)`, with `R = q² − q`:
@@ -1506,7 +1748,7 @@ sketched in Remark 3.43 is proved inside the proof of `Mo_rem_parity`.
   3. for every `q ≥ 2` there is `c'_q > 0` such that `C_K(A^{⊗k}) ≥ c'_q · q^k · √k` for every
      `k ≥ 1` and every such `A`.
 
-  The constants `c₀/R` and `c/R` are explicit, where the paper asserts the existence of `c_q` (§22).
+  The constants `c₀/R` and `c/R` are explicit, where the paper asserts the existence of `c_q` (§24).
 * `unb_cor_K2mixed` (Corollary 5.22, mixed products). Under the same three premises, the bounds of
   Theorem 5.21 hold for `A₁ ⊗ ⋯ ⊗ A_k` in place of `A^{⊗k}`, where `A₁, …, A_k ∈ GL_q(K)` are
   nonmonomial and may differ: with the constants `c₀/R` and `c/R` for the closures, and with some
@@ -1523,7 +1765,7 @@ sketched in Remark 3.43 is proved inside the proof of `Mo_rem_parity`.
   one, then `C_K(A^{⊗k}) < q^k` for every `k`: some binary linear circuit for `A^{⊗k}` has fewer than
   `q^k` gates. So the bounds of Theorem 5.21 fail for singular `A`.
 
-The following parts of Section 5.7 have no statements (§22): the dimension estimate in the proof of
+The following parts of Section 5.7 have no statements (§24): the dimension estimate in the proof of
 Lemma 5.18 and the remark that transvections attain the bound `q² − q`; the remark after Proposition
 5.20 that for even `q` and `r = q/2` it follows from Theorem 5.4 for every `k ≥ 1` with the constant
 `c₀`; the consequence `C_K(A^{⊗k}) = q^k k^{1/2±o(1)}` together with Corollary 5.11; the statement
@@ -1559,7 +1801,106 @@ of `2 × 2` factors with and without a zero entry is its case `q = 2`.
   one chain of `q^k − 1` binary gates forms `∑_y v^{⊗k}_y x_y`, which every output reads scaled by
   `u^{⊗k}_x`.
 
-## 11. Sections 7.1–7.2 (linear covers and swap closure)
+## 11. Section 5.8 (shifting and multiplication)
+
+### Definitions (`EpRigidity/Statements/S5C11.lean`, `EpRigidity/Defs/Networks.lean`, `EpRigidity/Defs/C11Notions.lean`)
+
+| Lean | paper | Lean form |
+|---|---|---|
+| `MGraph`, `Network G w L host`, `Network.contract` | networks with rational vertex tables and their contraction | §4 |
+| `shiftTensor s`, `RealizesAllShifts G b a t` | `∑_w e_w ⊗ e_{shift_s(w)}`; networks realizing every cyclic shift | §4 |
+| `PricedSpace`, `𝒳 : Set PricedSpace` | a member of the class `𝒳` of [INT, §7.1]; the class | §4 |
+| `BoolCircuit`, `BoolProblem`, `SolvedBy f n k C`, `minSize f n` | Boolean circuits of fan-in `k`; `s_f(n)` | §4 |
+| `shiftProblem`, `noncycShiftProblem`, `f2MulProblem`, `intMulProblem` | the four problems | §4 |
+| `f.LowerAt k n c` | every circuit of fan-in at most `k` for `f_n` has at least `c n √(log n)` gates | |
+| `ShiftTopologyLowerAt k n c` | the same for circuit topologies computing every `shift_s` (Corollary 5.31(c)) | |
+| `ShiftMultLower c n` | `LowerAt 2 n c` for all four problems | |
+| `ENPLowerBound L` | case (ii) of Corollary 5.38 | |
+| `unb_def_exponent f λ` | Definition 5.35, `f` has logarithmic exponent `λ` | including `s_f(n) > 0` for large `n` (§24) |
+| `AdmitsPorts`, `WeakETH`, `PlaceConcl` | ports; variable-count Weak ETH; the conclusions of Lemma 5.25 | §3.5 |
+
+### Statements
+
+* `unb_thm_netshift` (Theorem 5.28, networks realizing every cyclic shift). For every class `𝒳`
+  with `INT_S71_price 𝒳` and `unb_lem_noports 𝒳` that admits no ports: for every `D` there are
+  `c > 0` and `n₀` such that for `n ≥ n₀`, every multigraph of maximum degree at most `D` with `2n`
+  distinct terminals `a_0, …, a_{n−1}, t_0, …, t_{n−1}` on which every cyclic shift is realized by
+  one-bit tables has at least `c n √(log n)` vertices.
+* `unb_rem_coding` (Remark 5.30, first sentence). For every member `X` of a class with the price
+  comparison, every network with one-bit edges whose contraction is `shiftTensor s` and every
+  placement `x`: `∑_j d(x_{a_j}, x_{t_{j+s}}) ≤ ∑_e d(x_{src e}, x_{tgt e})`, for arbitrary rational
+  tables.
+* `unb_cor_shift` (Corollary 5.31). Under the premises of Theorem 5.28, there are `c > 0` and `n₀`
+  such that for `n ≥ n₀`: (a) every Boolean circuit for `SHIFT_n` has at least `c n √(log n)` gates;
+  (b) so does every circuit for the non-cyclic shift; (c) so does every circuit topology of fan-in at
+  most two, with `n` data inputs and `n` outputs, that computes every `shift_s` once gate functions
+  depending on `s` are chosen.
+* `unb_rem_fanin` (Remark 5.32). Under the same premises: (1) Theorem 5.28 for wires of width `b`,
+  with constants depending on `D` and `b`; (2) the lower bounds of Corollaries 5.31 (including (c))
+  and 5.33 for circuits of any constant fan-in `k`, with constants depending on `k`.
+* `unb_cor_mult` (Corollary 5.33). Under the same premises, there are `c > 0` and `n₀` such that for
+  `n ≥ n₀` every Boolean circuit for the multiplication of two `n`-bit integers, and every Boolean
+  circuit for the multiplication of two polynomials of degree less than `n` over `𝔽₂`, has at least
+  `c n √(log n)` gates, even if the second operand is promised to be a power of two, resp. a
+  monomial.
+* `unb_thm_shiftupper` (Theorem 5.34). Assuming `DFT_T71`, for every `α > 1/2`: (i) multiplication
+  over `𝔽₂`, the cyclic shift and the non-cyclic shift have Boolean circuits of size
+  `O_α(n(1 + log n)^α)` for all `n ≥ 1`; (ii) assuming also `SS_mult`, integer multiplication has
+  Boolean circuits of size `O_α(n (log n)^α (log log n)²)` for `n ≥ 4`.
+* `unb_def_exponent_iff` (Definition 5.35, the claim "that is"). `f` has logarithmic exponent `λ`
+  if and only if `s_f(n) = n (log n)^{λ + ε(n)}` for all large `n`, for some `ε(n) → 0`.
+* `unb_cor_weth` (Corollary 5.36). For every class `𝒳` with `INT_S71_price 𝒳` and `INT_L82 𝒳 L`,
+  assuming `DFT_T71`, `SS_mult` and `WeakETH L`: there is `c > 0` such that for all large `n` every
+  Boolean circuit for any of the four problems has at least `c n √(log n)` gates, and each of the
+  four problems has logarithmic exponent exactly `1/2`.
+* `unb_thm_shiftdich` (Corollary 5.38). For every class `𝒳` with `INT_S71_price 𝒳` and
+  `unb_lem_noports 𝒳`, and every algorithmic layer `L` with `INT_T71 𝒳 L`, `AlgMono L`,
+  `AlgSparse L` and `Cruz_inverse_rate L`: (i) there is `c > 0` such that for all large `n` every
+  Boolean circuit for any of the four problems has at least `c n √(log n)` gates, or (ii) there are
+  `ε > 0`, `c > 0` and `W ∈ E^NP` such that every fan-in-two circuit for `W` at every large length
+  `n` has at least `c n^{1+ε}` gates.
+* `unb_rem_shiftdich` (Remark 5.39). Under the premises of Corollary 5.38: if for every `c > 0` one
+  of the four problems has circuits with fewer than `c n √(log n)` gates at infinitely many lengths,
+  then `𝒳` admits ports, `L.sat (1 − δ)` for some `δ > 0`, and (ii) of Corollary 5.38 holds.
+
+Lemmas 5.23 and 5.25, Theorems 5.24 and 5.26 and Lemma 5.27 are the named hypotheses and the premise
+of §3.5 and §3.6. Remarks 5.29 and 5.37, which compare with other work and state open problems, the
+rest of Remark 5.30, and the sentence of Remark 5.39 comparing with other dichotomies have no
+statements.
+
+### Proofs (`EpRigidity/Proofs/V6/C11*.lean`)
+
+* Theorem 5.28 and Remark 5.30 (`C11NetPrice`, `C11NetShift`, `C11Core`). For one shift the
+  contraction is the product of the `n` equality wires `EQ(a_j, t_{j+s})`, so by additivity, the
+  normalization of a one-bit wire and the price comparison, `∑_j d(x_{a_j}, x_{t_{j+s}})` is at most
+  the total wire length `S`, for arbitrary tables. The placement of `PlaceConcl`, for `|V| ≥ 2n`,
+  gives `S ≤ C b P/√(log P)` and the mean-square estimate between the two lists of terminals;
+  summing over the shifts and the Cauchy–Schwarz inequality give `n(1 − √ε) ≤ S`, and the closing
+  computation gives `|V| > n √(log n)/(8C)`.
+* Corollaries 5.31 and 5.33 and Remark 5.32 (`C11CircEval`, `C11CircNetDAG`, `C11CircNetGraph`,
+  `C11CircNet`, `C11CircOps`). A circuit topology of fan-in `K` becomes a multigraph of maximum
+  degree at most `K + 3`, in which paths of copy vertices replace fan-out. The functional tables of
+  a circuit contract to `∑_w e_w ⊗ e_{C(w)}`; the shift bits, or the second operand of a
+  multiplication, are parameters with constant tables, so the network bound applies with
+  `D = K + 3`. The non-cyclic shift, and the products by `2^s` and by `z^s` (non-cyclic shifts,
+  without carries), give the cyclic shift through the `n` disjunctions `y_k ∨ y_{k+n}`. Wires of
+  width `b` are replaced by `b` parallel one-bit edges.
+* Theorem 5.34 (`C11UpBool`, `C11UpModP`, `C11UpArith`, `C11UpF2`, `C11UpInt`, `C11UpFinal`). Over
+  `𝔽₂` a division-free circuit is a Boolean circuit gate by gate, so `DFT_T71` gives part (i) for
+  multiplication; the shifts multiply by `z^s`, with the unit vector `e_s` decoded from the binary
+  digits of `s` by fewer than `4n` gates, and fold. For integer multiplication the operands are
+  split into blocks of `b = ⌈log n⌉` bits, and the convolution of the blocks is computed over `𝔽_p`
+  for a prime `2^{3b} < p < 2^{3b+1}` (Bertrand's postulate) by `DFT_T71`, compiled with Boolean
+  circuits for the field operations of `𝔽_p` (multiplication by Barrett reduction, with the circuits
+  of `SS_mult` on `O(log n)` bits); two adders recombine the result.
+* Definition 5.35, Corollaries 5.36 and 5.38 and Remark 5.39 (`C11Exp`, `C11Dich`, `C11Final`,
+  `C11UpFinal`). The core lemmas take the price comparison and `PlaceConcl 𝒳`. Under Weak ETH,
+  `INT_L82` gives `PlaceConcl` (Corollary 5.36, with Theorem 5.34 for the upper bounds; the exponent
+  `1/2` follows by letting `α` decrease to `1/2`). Without it, `unb_lem_noports` gives `PlaceConcl`
+  when `𝒳` admits no ports, and when `𝒳` admits ports, `INT_T71`, `AlgMono`, `AlgSparse` and
+  `Cruz_inverse_rate` give case (ii) of Corollary 5.38.
+
+## 12. Sections 7.1–7.2 (linear covers and swap closure)
 
 ### Definitions (`EpRigidity/Defs/TP.lean`, `EpRigidity/Statements/S7Frame.lean`, `S7Act.lean`)
 
@@ -1614,7 +1955,7 @@ described in §4. In addition:
   nonzero with `τ(w°) ≤ τ`. Let `x` be uniform and `Z` a real random variable with `(Z, x_H)`
   independent of `x_{[k]∖H}`. Then `Pr[Z − ⟨w,x⟩ ∈ (−hρ_G(w), hρ_G(w)]] ≤ 20.5hτ` for every real
   `h ≥ 1`. Here `Z = Z(ω, x)`, with `ω` uniform on a finite nonempty set and independent of `x`, and
-  `Z` depending on `x` only through `x_H` (§4, §22).
+  `Z` depending on `x` only through `x_H` (§4, §24).
 * `tp_lem_act_c` (Lemma 7.11(c)). For a threshold gate `[⟨w,x⟩ + ⟨v,y⟩ ≥ θ]` with `(w, v) ≠ 0` and
   `τ((w, v)) ≤ τ`, uniform `(x, y)`, every `G ⊆ [k]` and every real `h ≥ 1`:
   `Pr[θ − ⟨w,x⟩ − ⟨v,y⟩ ∈ (−hρ_G(w), hρ_G(w)]] ≤ 20.5hτ`.
@@ -1657,7 +1998,7 @@ Remark 7.5 compares proof strategies and has no statement.
 * Remark 7.13 (`ActFinal`) is Lemma 7.11(b) with `H = ∅`, `G = [k]` and `h = h₀`, summed over the
   gates.
 
-## 12. Section 7.3 (regular gates, sparse heads, light sets)
+## 13. Section 7.3 (regular gates, sparse heads, light sets)
 
 ### Definitions (`EpRigidity/Statements/S7Flat.lean`)
 
@@ -1726,7 +2067,7 @@ Remark 7.5 compares proof strategies and has no statement.
 * Corollary 7.17 (`FlatCor`). A gate whose weights vanish outside `H_l` is never `L`-active, and the
   other gates are of the flat kind of Theorem 7.16.
 
-## 13. Section 7.4 (exact juntas on matched pairs)
+## 14. Section 7.4 (exact juntas on matched pairs)
 
 ### Definitions (`EpRigidity/Statements/S7Junta.lean`)
 
@@ -1789,7 +2130,7 @@ outside `G`, the fixed outside being that of a point `(x₀, y₀)`; its probabi
   together with Lemma 7.18, and binomial tails.
 * Theorem 7.20 (`JuntaFinal`) is Lemma 7.19 with `G = [k]`, `E = ∅` and `𝒳 = ∅`.
 
-## 14. Section 7.5 (bounded heads in any regime)
+## 15. Section 7.5 (bounded heads in any regime)
 
 ### Definitions (`EpRigidity/Statements/S7Heads.lean`)
 
@@ -1845,7 +2186,7 @@ uniform `(x, y)`.
 * `tp_lem_kh_gated` (Lemma 7.24). Let `g ∈ 𝒢(K, τ)` have `H_x(g) ≠ ∅` and `(w°, v°) ≠ 0`, `C ≥ 1`,
   `T` typical for `g` with `H_x(g) ∩ T = {h}`, and `t ≥ 128h₀²τ²k/(C² ln k)`. Then, over the
   outside, `Pr[g gated] ≤ 82C√(t ln k/k)`, and `Pr[g gated] ≤ 2k^{−2C²}` if `g` is globally
-  fixed-regime. The standing hypotheses `1 ≤ t ≤ k/4` of Theorem 7.22 are assumed (§22).
+  fixed-regime. The standing hypotheses `1 ≤ t ≤ k/4` of Theorem 7.22 are assumed (§24).
 * `tp_rem_kh` (Remark 7.25), its exact claims:
   * (b1) if every gate with `H_x(g) ≠ ∅` has `|H_x(g)| = 1`, `H_y(g) ⊆ H_x(g)` and is globally
     fixed-regime (constant `C ≥ 1`), then, with `a, m', v` as in Theorem 7.20,
@@ -1880,7 +2221,7 @@ uniform `(x, y)`.
   the level sets and the uniform measure.
 * Remark 7.25 (`HeadsRem1`–`HeadsRem5`): (b) takes `T = [k]` and applies Lemma 7.23 with `t = k`.
 
-## 15. Section 7.6 (one arbitrary head on power-law bodies)
+## 16. Section 7.6 (one arbitrary head on power-law bodies)
 
 ### Definitions (`EpRigidity/Statements/S7HT.lean`)
 
@@ -1894,7 +2235,7 @@ on them, so a gate comes with its data and the family with `B`.
 | `PB2 ε₀ B G` | (B2) | `\|B\| ≥ ε₀k`, and every `i ∈ B ∖ {h(g)}` has `π_g`-rank and `ϱ_g`-rank at least `ε₀k` (for the bodies that are present) |
 | `InP α β c₀ c₁ ε₀ B G` | the family lies in `𝒫(α, β, c₀, c₁, ε₀)` | (B1) for every gate and (B2); the head weights are arbitrary |
 | `htRate α β γ k` | `min{k^{(2+γ+2α*)/3}/(ln k)^{2/3}, k^{1+α*}/ln k}`, `α* = min(α, β)` | |
-| `PGate.thetaOut`, `EsT`, `sigT`, `FixedRegime`, `ell` | the restricted problem in the proof of Theorem 7.27 | as in §14, for a head `h ∈ T` with `M = w_g(h)`, `M' = v_g(h)` |
+| `PGate.thetaOut`, `EsT`, `sigT`, `FixedRegime`, `ell` | the restricted problem in the proof of Theorem 7.27 | as in §15, for a head `h ∈ T` with `M = w_g(h)`, `M' = v_g(h)` |
 | `witGate`, `witF`, `witW`, `witGamma`, `witT` | the gates and the combination of Proposition 7.32 | the `3k + 1` gates indexed by `Option (Fin 3 × Fin k)` |
 | `pqGate`, `pqHeadGate` | the gates of Remark 7.33(a) and (c) | |
 
@@ -1961,7 +2302,7 @@ fixed outside (that of a point `(x₀, y₀)`); their statements make this conte
   `ψ(U) = [U + 2γ₀ ≥ t₀] − 2[U + γ₀ ≥ t₀] + [U ≥ t₀]`, Chebyshev's inequality for `U`, and the
   density of `{⟨x,y⟩ ≢ 0 (mod p)}`.
 
-## 16. Section 7.7 (summary for circuits)
+## 17. Section 7.7 (summary for circuits)
 
 ### Definitions (`EpRigidity/Statements/S7Summary.lean`)
 
@@ -2016,7 +2357,7 @@ Corollary 7.17(3) for (d), Theorem 7.16(4) for (e) and Theorem 7.27 for (f). Rem
 (`SummaryDT`) is `V3_DT_asymp` with `W` the set of all inputs, for which `c⁰_W ≥ 1/(2q)` for large
 `k`.
 
-## 17. Section 7.8 (random gates with power-law weights)
+## 18. Section 7.8 (random gates with power-law weights)
 
 ### Definitions (`EpRigidity/Statements/S7Random.lean`, `S7HeavyCut.lean`)
 
@@ -2120,7 +2461,7 @@ probability `t_g`, and the rank of a set of vectors is the dimension over `𝔽�
   `i₀ ∈ R⁰`, `i₁ ∈ R¹` with
   `(I_{i₀}(θ) + I_{i₁}(θ))b₁ + rank D_θ(i₀, i₁)(b₁ + 2log₂(k+1) + 1) ≤ n − t − 6 log₂ k`. Then
   `|𝒴| ≤ 2^{n−t+1}` for `k ≥ k₀`, with `k₀` absolute. The window `n, n' ∈ [k/3, 2k/3]` is the
-  standing assumption of the paper's notation at a point (§22).
+  standing assumption of the paper's notation at a point (§24).
 * `tp_thm_hc` (Theorem 7.50, heavy cuts). Let `q ≥ 3`, `α > 0`, `C₁ ≥ 1`, `N ≤ k^{C₁}`. With
   probability `1 − o(1)` over the weights there is a set `𝒪` of inputs with `Pr[𝒪] ≤ 2k^{−3/2}`,
   determined by the weights alone (chosen before the thresholds and the circuit), such that every
@@ -2188,7 +2529,7 @@ self-bounding inequalities) are proved inside the proofs that use them; `π_q �
   polylogarithmic factor, which suffices for (iii). Remark 7.52(c) (`RemHCNum`) is a numerical
   computation.
 
-## 18. Sections 7.10–7.14 (parity tops over flat and ramp gates)
+## 19. Sections 7.10–7.14 (parity tops over flat and ramp gates)
 
 ### Definitions (`EpRigidity/Statements/S7Ramps.lean`, `S7Frame.lean`; `Defs/Ramps.lean`, `Defs/Torus.lean`)
 
@@ -2260,7 +2601,7 @@ arbitrary threshold functions; "`C = IP_q` on `W`" means `C(x,y) = IP_q(x,y)` fo
   `λ > 0` and `‖η‖_∞ ≤ L ≤ c₀p` satisfies `rng(u) ≤ λ(p − 1 + 2L) ≤ 2F(c₀)‖u − ū𝟙‖₂/√p` and
   `τ(u) ≤ (1 + 2F(c₀))/√p`, `ū` being the mean of the entries of `u`. Hence, for every threshold
   function and every fixed `y`, a gate with such a direction is active with probability at most
-  `20.5(1 + 2F(c₀))/√p`. The paper has the constant `4.4` in place of `20.5` (§22).
+  `20.5(1 + 2F(c₀))/√p`. The paper has the constant `4.4` in place of `20.5` (§24).
 * `nc_lem_sparse` (Lemma 7.68, sparsification). Let `p ≥ 3` be prime, `a, s ∈ ℤ_p^*`, `b ∈ ℤ_p`,
   `c ∈ ℝ` and `T[i,j] = [R_{a,b}(i) − R_{a,b}(j) ≥ c] − [0 ≥ c] (mod 2)`. If `t` is the
   representative of `as` in `(−p/2, p/2)`, then `D_sE_sT` has at most `8t²` nonzero entries.
@@ -2297,8 +2638,8 @@ arbitrary threshold functions; "`C = IP_q` on `W`" means `C(x,y) = IP_q(x,y)` fo
 
 Lemmas 7.61, 7.62 and 7.65 have no separate statements: the proofs of Theorem 7.59 (§7) contain their
 own versions of Lemmas 7.61 and 7.65, and replace Lemma 7.62 by a small-ball bound (`V3_DT`) or by
-Lemma 7.11(b) (`nc_thm_DT82`), with larger constants (§22). Theorem 7.57 and Corollary 7.58 (random
-flat directions) are in §21.
+Lemma 7.11(b) (`nc_thm_DT82`), with larger constants (§24). Theorem 7.57 and Corollary 7.58 (random
+flat directions) are in §22.
 
 ### Proofs (`EpRigidity/Proofs/V4/Ramps*.lean`, `SC*.lean`, `TorusOps.lean`; `FrameBasic`, `FrameAdditive`, `ActFinal`)
 
@@ -2322,7 +2663,7 @@ flat directions) are in §21.
   Chernoff bound. These proofs take the level-one identity (Theorem 7.63) as a hypothesis, which
   `RampsFinal` discharges. The activity bound of Lemma 7.67 is Lemma 7.11(b) (`ActFinal`, §1).
 
-## 19. Section 7.15 (every modulus)
+## 20. Section 7.15 (every modulus)
 
 ### Definitions (`EpRigidity/Statements/S7Modm.lean`)
 
@@ -2374,7 +2715,7 @@ convention `(≢)` the circuit computes `IP_q` as `[Ξ ≢ 0]`, under convention
   disjoint stencils are independent, in the form of a product formula for every such family of
   positions and every choice of `𝖭` or `𝖮` at each of them.
 
-Theorems 7.81 and 7.86, Corollary 7.82 and Lemmas 7.83–7.85 (random flat directions) are in §21.
+Theorems 7.81 and 7.86, Corollary 7.82 and Lemmas 7.83–7.85 (random flat directions) are in §22.
 
 ### Proofs (`EpRigidity/Proofs/V4/Modm*.lean`)
 
@@ -2385,7 +2726,7 @@ additive gates are free, `κ'_σ = −log₂(1 − c'_σ)` replaces `κ_σ`, and
 ramp gates. Theorem 7.76 (`ModmFL*`) follows the proof of Theorem 7.56; the parts of the count that
 do not depend on `m` are unchanged.
 
-## 20. Section 7.16 (non-vacuity and the rank barrier)
+## 21. Section 7.16 (non-vacuity and the rank barrier)
 
 ### Definitions (`EpRigidity/Statements/S7Rank.lean`)
 
@@ -2433,7 +2774,7 @@ Remark 7.90 discusses what counting arguments can certify and has no statement.
   `1 + DV ≥ C(k, w)`. In (a), `V = 2w₀k + 1` and `4^k ≤ 3k C(k, w)²`; in (b), the classes are the
   pairs `(a, b)` and `V = w(p−w) + 1`.
 
-## 21. Random flat directions (Theorems 7.57 and 7.81, Sections 7.15 and 7.17)
+## 22. Random flat directions (Theorems 7.57 and 7.81, Sections 7.15 and 7.17)
 
 ### Definitions (`EpRigidity/Statements/S7RD.lean`, `S7RDm.lean`)
 
@@ -2451,7 +2792,7 @@ the columns are `x`, with `n = |x|` and `n' = |x̄|`; `ln` is `Real.log`.
 | `InRm m x W` | `W ∈ 𝓡_m` | there are `R₀ ⊆ x̄` with `\|R₀\| ≥ n'/4`, `β ∈ ℤ_m^x` and constants `κ_i` with `row_i(W) = κ_i𝟙 + β` for `i ∈ R₀` |
 | `MidSizes x` | the standing window of Section 7.17 | `n, n' ∈ [k/3, 2k/3]` |
 | `muPref`, `collPref`, `C0RD`, `TypicalPair` | the prefix law `μ_{l,d}`, its collision probability, `C₀ = 22e⁴ + 2`, typical pairs | `(l, d)` is typical if `coll(μ_{l,d}) ≤ C₀ ln n/n` |
-| `assignG`, `condProbG` | conditioning on the multisets of column values | as for Lemma 7.43 (§17), with standard Gaussians |
+| `assignG`, `condProbG` | conditioning on the multisets of column values | as for Lemma 7.43 (§18), with standard Gaussians |
 | `rStar`, `ipx`, `IsNearRD`, `aCnt`, `bCnt`, `EX`, `CutStatsGood` | `r* = 2√(12 ln k)`, `⟨v, x⟩`, near gates, `a'`, `b'`, `𝔼_x`, the conclusion of Lemma 7.93 | |
 | `RaSet u a x` | `𝓡_a(x)` (Proposition 7.94) | the pairs `(r, u)` of vectors on `x̄` and on `x`, both nonconstant, with `r ⊗ u` a sum of at most `a` jump matrices on `x̄ × x` |
 | `TypicalYm x y` | a typical `y` (Lemma 7.85(b)) | `\|{i ∈ x̄ : y_i = 1}\| ≥ n'/4`, `\|{i ∈ x̄ : y_i = 0}\| ≥ 1` and `\|{j ∈ x : y_j = 0}\| ≥ n/4` |
@@ -2461,7 +2802,7 @@ the columns are `x`, with `n = |x|` and `n' = |x̄|`; `ln` is `Real.log`.
 Theorems 7.57, 7.81 and 7.86 each have two conjuncts: the paper's statement, with an absolute
 constant `c`, and the paper's explicit value of `c`, which is changed because it rests on the
 activity bound `4.4τ` of Lemma 7.62; the formal values come from the activity bound `20.5τ` of
-Lemma 7.11(b) (§22).
+Lemma 7.11(b) (§24).
 
 * `nc_thm_RD` (Theorem 7.57, random flat directions). (1) There are an absolute `c > 0` and
   `ε(k) → 0` such that for `q ≥ 2`, `N ≤ k⁴` and independent standard Gaussian directions
@@ -2510,7 +2851,7 @@ Lemma 7.11(b) (§22).
   the directions `v_1, …, v_N` (one gate each), arbitrary multiplicities and arbitrary threshold
   functions that computes `IP_q` under convention `(≢)` on a swap-closed set `W` has
   `N ≥ c(c_W − ε_m(k)) k^{2.5}/(ln k)^{1.5}`. (2) One may take `c = 1.3·10⁻⁵` for every `m`, where
-  the paper has `6·10⁻⁵`. The sentence on the growth of `k₀(m)` is not stated (§22).
+  the paper has `6·10⁻⁵`. The sentence on the growth of `k₀(m)` is not stated (§24).
 * `ncm_cor_MIX` (Corollary 7.82, mixed families, every modulus). With `c = 1.3·10⁻⁵`: for `m ≥ 2`,
   `q ≥ 3`, `k ≥ k₀(m)` and `N_G ≤ k⁴`, with probability at least `1 − ε_m(k)`, every `MOD_m ∘ THR`
   circuit made of the `N_G` Gaussian gates and any number of gates additive over `ℤ_m` (all
@@ -2589,7 +2930,106 @@ Encoding choices, none of which changes a printed statement:
   `4.0077·10⁻⁶` times `k^{2.5}/(ln k)^{1.5}` for `a_max = ⌊0.002k²/ln k⌋`, `⌊0.001k²/ln k⌋` and
   `⌊0.0003k²/ln k⌋`.
 
-## 22. Differences between the paper and the Lean statements
+## 23. Section 8 (wire lower bounds against gates of large fan-in)
+
+The definitions and theorems are in the namespace `WP`.
+
+### Definitions (`EpRigidity/Statements/S8WP.lean`, `EpRigidity/Defs/WPModel.lean`, `EpRigidity/Defs/WPWitness.lean`)
+
+| Lean | paper | Lean form |
+|---|---|---|
+| `Circuit q`, `eval`, `wires`, `FaninLE φ`, `m` | Definition 8.3: a circuit, `F(x)`, `w(F)`, fan-in at most `φ`, `\|F\|` | normalized by construction (§4) |
+| `RawCircuit q`, `normalize` | circuits with constants and repeated predecessors, and normalizing (after Definition 8.3) | §4 |
+| `desc E` | the number of bits in the display after Definition 8.3 | with an explicit header (§4, §24) |
+| `CircuitCSP`, `numSat`, `sigma`, `maxArity` | Definition 8.4: `Φ`, `#Φ`, `σ(Φ)`, `r(Φ)` | `\|Φ\|` is the data `CostModel.len` |
+| `Circuit.csp` | `Φ_F` of Lemma 8.5 | |
+| `CircuitCSP.netOf g`, `Network`, `value`, `total`, `HasParams` | Definition 8.10, `𝒩_g(Φ)`; [Ant26, Definitions 1 and 2], `Z`, `U` | §4 |
+| `levelK`, `levelE`, `rho`, `Ce` | `K_ℓ`, `e_ℓ`, `ρ = 1/√2`, `C_e` | the recursions of [Ant26, Theorem A] |
+| `Decoder`, `PsiSat`, `lexFirst` | `Dec_n` of Lemma 8.6, `ψ_n`, the lexicographically first satisfying assignment | §4 |
+| `WPData.test n E` | `D_n^E` of Lemma 8.8 | a constant or a `Circuit (q n)` |
+| `WPData.L` | the witness language `L` (Definition 8.7) | §4 |
+| `CostModel.ReportsUnsat` | `𝒜` reports that `D` is unsatisfiable | the constant `0`, or the network algorithm outputs `0` on `Φ_D` |
+
+### Statements
+
+* `wp_thm_main` (Theorem 8.1). Under the hypotheses of §3.7 (with `1 ≤ A_τ` and `1 ≤ κ`): (a)
+  there is `c > 0` such that for every `K : ℕ → ℕ` with positive values, `K(N) → ∞` and
+  `K(N) ≤ N^{1/10}` for `N ≥ 1`, for infinitely many `N` no circuit with at most `c N √(log K(N))`
+  wires and fan-in at most `N/K(N)⁸` computes `L` on `{0,1}^N`; (b) for every `C ≥ 1` there is
+  `ε_C > 0` such that for infinitely many `N` no circuit with at most `CN` wires and fan-in at most
+  `ε_C N` computes `L` on `{0,1}^N`. Here `L` is `WPData.L`, defined from the decoders of Lemma 8.6.
+* `wp_circuit_gates_le_wires` (after Definition 8.3). `|F| ≤ w(F)`.
+* `wp_eq_desc` (the display after Definition 8.3). A circuit with `N` inputs, `w` wires and fan-in at
+  most `φ` has `desc E ≤ 2^{φ + 5 log(N + w + 2)}`.
+* `wp_normalize` (normalizing). Normalizing a construction circuit gives a result that computes the
+  same function, has no more wires and no larger fan-in, and is either a constant or a `Circuit`,
+  which has no constant nodes and distinct predecessors at every gate.
+* `wp_lem_csp` (Lemma 8.5 (i)–(iii)). For a circuit `F` with fan-in at most `φ`:
+  `#Φ_F = |{x : F(x) = 1}|`, `σ(Φ_F) = w + |F| + 1 ≤ 2w + 1` and `r(Φ_F) ≤ φ + 1`; the variables of
+  each constraint are distinct by the definition of a constraint.
+* `wp_ant26_Aa_bounds` (the bounds of [Ant26, Theorem A(a)] that the paper uses; an additional
+  statement, §25). For `x₀ ≥ 18` and every `ℓ`, `½ρ^ℓ ≤ e_ℓ ≤ 0.85ρ^ℓ`.
+* `wp_eq_levels` (the display after the quoted Theorem B of [Ant26], and the two sentences after
+  it). For `x₀ ≥ 18` and every `ℓ`: `2^{18} ≤ K₀ ≤ K_ℓ < K_{ℓ+1} ≤ K_ℓ^{10}` and
+  `½ 2^{−ℓ/2} ≤ e_ℓ ≤ min{0.85, C_e/√(log K_ℓ)}`; `K_ℓ → ∞` and `e_ℓ → 0`; and `K_ℓ ≤ N` implies
+  `ℓ ≤ log log N`.
+* `wp_lem_test_i` (Lemma 8.8 (i)). For every `n` and every circuit `E` on `dn` inputs:
+  `D_n^E(i) = 1` exactly when every literal of the clause `i` of `ψ_n` is false under
+  `x_v = E(v)`, and `D_n^E` is unsatisfiable exactly when this assignment satisfies `ψ_n`; a constant
+  output is included.
+* `wp_lem_test_ii` (Lemma 8.8 (ii)). Under `wp_hyp_construction`, there is `β` such that for large
+  `n`, every circuit `E` on `dn` inputs with fan-in at most `φ` gives a test circuit that, when its
+  output is not a constant, has at most `3w(E) + βn` wires and fan-in at most `max{2, φ}`; it has
+  `q(n)` inputs by its type.
+* `wp_lem_framework` (Lemma 8.9, for the machine `𝒜` of the proof of Theorem 8.1). Under
+  `wp_hyp_construction` and `wp_hyp_framework`, and if `𝒜` reports correctly whether a circuit is
+  satisfiable: for all `w*, φ* : ℕ → ℕ`, if for every large `n` there is `ℓ_n ≤ n` such that every
+  circuit `E` on `dn` inputs with at most `w*(n)` wires and fan-in at most `φ*(n)` has
+  `desc E ≤ 2^{n/4}` and the steps of checking `E`, computing `D_n^E` and running `𝒜` on
+  `(ℓ_n, D_n^E)` total at most `2^{0.49n}`, then for infinitely many `n` no such circuit computes `L`
+  on `{0,1}^{dn}`. This is weaker than the paper's Lemma 8.9, which holds for every deterministic
+  machine that reports correctly (§24).
+* `wp_lem_network` (Lemma 8.11, its combinatorial claims). For `σ(Φ) ≥ 1` and `g ≥ 2`: every
+  constraint is placed, every cluster holds fewer than `⌈σ/g⌉ + r` occurrences, `𝒩_g(Φ)` satisfies
+  the conditions of [Ant26, Definition 2] other than the algorithmic one with `P = 2(⌈σ/g⌉ + r)` and
+  `B = 1`, `U < 2σ`, `gP ≤ 2(σ + g + gr)`, and `#Φ = 2^{n'} Z`.
+* `wp_anet_correct` (before Proposition 8.12). The network algorithm of every level outputs `#Φ` for
+  every circuit-CSP with `σ(Φ) ≥ 1`.
+* `wp_prop_cost` (Proposition 8.12). There is `A ≥ 1` such that for every `ℓ` and every
+  circuit-CSP `Φ` with `σ ≥ 1`, the network algorithm of level `ℓ` performs at most `2^𝓔`
+  operations, `𝓔 = 2eσ + 6σ/K + 18K⁷r + A(K⁸ log K + K² log(σ + K) + log |Φ|)` with `K = K_ℓ` and
+  `e = e_ℓ`. Theorem A(a) is not needed.
+
+Lemma 8.6, Lemma 8.8(iii), the nondeterministic step of Lemma 8.9 and the machine model are named
+hypotheses (§3.7). The following have no statements (§24): Remark 8.2; the comparison with other
+work and the cited facts on threshold gates in the introduction of Section 8; "The idea"; the outline
+of the proof of Lemma 8.6; the membership `L ∈ E^NP` after Definition 8.7; Remark 8.13; and
+Section 8.5 (the limits of the method).
+
+### Proofs (`EpRigidity/Proofs/V6/WP*.lean`)
+
+* Lemma 8.5 and the sentence after Definition 8.3 (`WPCsp`): the gate constraints force every
+  variable to the value of its node, and the output constraint keeps the inputs with `F(x) = 1`.
+* The levels (`WPLevels`): `K_ℓ = 2^{a_ℓ}` with `a_ℓ + 6ℓ + 2x₀ + 6 = (3x₀ + 6)2^ℓ`, hence
+  `K_ℓ < K_{ℓ+1} ≤ K_ℓ^{10}` and `log K_ℓ ≥ 2^ℓ`; `e_{ℓ+1} ≥ ρe_ℓ` gives `e_ℓ ≥ ½ρ^ℓ`, and
+  `e_ℓ ≤ (0.8 − 0.3·2^{−ℓ})ρ^ℓ` follows by induction, using `K_ℓ ≥ 2^{18}4^ℓ`.
+* Lemma 8.11 (`WPNetBounds`, `WPNetValue`): the greedy clustering, the counts of occurrences and
+  tests, and the factorization of `#Φ` over the settings of the clusters.
+* Proposition 8.12 (`WPCost`): Lemma 8.11, [Ant26, Lemma 8] and Theorem A(b) give the bound, with
+  `e_ℓ ≤ 1`, which is elementary.
+* Normalizing and Lemma 8.8 (`WPNormalize`, `WPTest`): a gate is constant exactly when all its
+  predecessors are; the other gates keep the set of their non-constant predecessors, with the
+  function restricted accordingly. The assembled circuit has `w(Dec_n) + 3w(E) + 10` wires, and
+  normalizing increases neither the wires nor the fan-in.
+* Lemma 8.9 (`WPFramework`): if circuits computing `L` existed for all large `n`, the machine `𝓜`
+  would decide `H` for all large `n`, by Lemma 8.6, Lemma 8.8(i) and the definition of `L`,
+  contradicting `wp_hyp_framework`.
+* Theorem 8.1 (`WPMainReduce`, `WPPartA`, `WPPartB`, `WPMainB`, `WPMain`): the hypotheses of
+  Lemma 8.9 reduce to explicit inequalities between exponents (`wp_main_reduction`, with the
+  correctness of `𝒜` from `wp_anet_correct` and Lemma 8.5(i)), which are verified for the choices of
+  `ℓ_n`, `w*` and `φ*` in the paper's proofs of parts (a) and (b), including the `o(n)` estimates.
+
+## 24. Differences between the paper and the Lean statements
 
 * **Hypotheses.** A statement that assumes `BB_F1_rect P` or `RectPrices P` holds for every such
   family `P`.
@@ -2663,6 +3103,28 @@ Encoding choices, none of which changes a printed statement:
     constant `c₀`); the consequence `C_K(A^{⊗k}) = q^k k^{1/2±o(1)}`; the statement that for `q = 2`
     the constant `c₀/2` of Theorem 5.21 is the constant `c₁` of Theorem 5.5; and the sentences on what
     is not claimed (robust forms, other singular matrices, factors of different sizes).
+* **Section 5.8.**
+  * Lemma 5.27 is not formalized. Its statement is the premise `unb_lem_noports` (§3.6) of
+    Theorem 5.28, Corollaries 5.31 and 5.33, Remark 5.32, Corollary 5.38 and Remark 5.39; it is a
+    result of the paper itself, which the paper proves by inspecting the proof of [INT, Lemma 8.2]
+    and the statement of [HC, Theorem 4.2]. Corollary 5.36 does not use it.
+  * The statements quantify over every class `𝒳 : Set PricedSpace` and every algorithmic layer
+    `L : AlgLayer` that satisfy their premises. The paper's statements concern the class of [INT,
+    §7.1] and actual running times, for which the premises are the cited results (§3.5). A placement
+    space is reduced to the properties of the price that the proofs use (§4).
+  * Lemmas 5.25 and 5.27 have the conclusions `PlaceConcl 𝒳`: the bounds (8.2) and (8.3) of [INT,
+    Lemma 8.2], with a threshold that may depend on `D` and `b`; the point `o`, which serves only the
+    omitted bound (8.4), is dropped.
+  * Theorem 5.28 counts the degree by edge ends; counting also the external bits gives the same
+    statement with `D + 1` in place of `D`.
+  * Definition 5.35 includes `s_f(n) > 0` for all large `n`, since the library has `log 0 = 0`.
+  * Corollary 5.38 uses the inverse sparse-SAT rate theorem, the first theorem of §5 of Cruz's
+    research note 02 ("Inverse sparse-SAT rate", quoted in the docstring of `Cruz_inverse_rate`), in
+    the form in which its proof applies it; the note counts the noninput gates of circuits over all
+    binary functions, into which the fan-in-two circuits here convert with at most one extra gate.
+  * Not formalized: the argument for Lemma 5.27; Remarks 5.29 and 5.37; Remark 5.30 after its first
+    sentence; the comparison with other dichotomies in Remark 5.39. The sentence that Weak ETH enters
+    Lemma 5.25 only through Theorem 5.24 is the auxiliary theorem `INT_L82_of_noports` (§3.6).
 * **Lemma 6.3.** Part (c) is formalized for conjunctions of threshold gates. Part (d) is formalized
   for these and for conjunctions of exact threshold gates. In both cases there are no diagonal
   scalings.
@@ -2704,7 +3166,7 @@ Encoding choices, none of which changes a printed statement:
   by Lemma 7.11(b) (`nc_thm_DT82`).
 * **Random flat directions: constants.** The explicit constants of Theorems 7.57, 7.81 and 7.86,
   Corollaries 7.58 and 7.82 and Proposition 7.94 rest on the activity bound `4.4τ` of Lemma 7.62;
-  the formal statements use the activity bound `20.5τ` of Lemma 7.11(b) instead (§21):
+  the formal statements use the activity bound `20.5τ` of Lemma 7.11(b) instead (§22):
   * Theorem 7.57 and Corollary 7.58: `c = 2.6·10⁻⁵` in place of `10⁻⁴`, and `1.3·10⁻⁵` in Corollary
     7.58(b);
   * Theorem 7.81 and Corollary 7.82: `c = 1.3·10⁻⁵` in place of `6·10⁻⁵`;
@@ -2764,7 +3226,7 @@ Encoding choices, none of which changes a printed statement:
   7.57, 7.81 and 7.86 keep the paper's functions `ε(k) → 0`, `ε_m(k) → 0`.
 * **Section 7: readings of remarks.**
   * Remark 7.13 is formalized in its first sentence, Remark 7.31 in part (c), Remark 7.35 in its exact
-    claim, and Remarks 7.25, 7.33, 7.53 and 7.66 in their exact claims (§14, §15, §17, §18).
+    claim, and Remarks 7.25, 7.33, 7.53 and 7.66 in their exact claims (§15, §16, §18, §19).
   * Remark 7.31(c) is formalized for Theorem 7.27 in its first form, that is, for the condition with
     the exponent `α` in the first term; this is how the paper states it. Exchanging `x` and `y` would
     turn the added `x`-threshold gates into gates that the remark's argument does not cover.
@@ -2786,9 +3248,9 @@ Encoding choices, none of which changes a printed statement:
     holds (these constants are existential in Lemma 7.19).
   * Lemma 7.41: `m = max_{c≥1} ν(c)` is any upper bound on these values.
   * Lemma 7.43: conditioning on the multisets of column values is a bound for every labeling of these
-    values, with independent uniform bijections of `C` (§17).
+    values, with independent uniform bijections of `C` (§18).
   * Lemma 7.46 and the quantities of Lemmas 7.47–7.48: the sums over the cells of an on gate are
-    probabilities for two independent fresh values (`pairMass`, §17).
+    probabilities for two independent fresh values (`pairMass`, §18).
   * Lemma 7.69: "piecewise constant with at most `p + 2` breakpoints" is a set of at most `p + 2`
     reals off which the restriction is constant on intervals.
   * Corollary 7.64: "this class determines `y` up to `4` choices" is "at most `4` vectors `y'` have the
@@ -2798,7 +3260,7 @@ Encoding choices, none of which changes a printed statement:
   * Theorems 7.74–7.76: the gates additive over `ℤ_m` form a separate family, and `N` counts all the
     ramp gates, including any of multiplicity `0`, which the paper does not count; so the formal
     statements are implied by the paper's.
-  * Random flat directions (§21): the directions are a product of standard Gaussians, with
+  * Random flat directions (§22): the directions are a product of standard Gaussians, with
     probabilities of arbitrary sets read as outer measures, as in Section 7.8; each direction carries
     exactly one gate, the only reading under which the theorems hold; multiplicities may be `0` and
     `N` counts all gates, which is equivalent to the paper's convention of dropping such gates; the
@@ -2814,6 +3276,38 @@ Encoding choices, none of which changes a printed statement:
   hypothesis `τ ≥ 0`, since for `τ ≤ 0` no direction is `τ`-flat and the statement reduces to the case
   `τ = 0`; Lemma 7.92 needs no condition on `n'`; Lemma 7.83 holds for arbitrary directions and for
   every choice of the moved cuts.
+* **Section 8.**
+  * Multitape Turing machines, the word model of [Ant26, §3] and the encodings are not formalized.
+    Operation counts, outputs of algorithms, the length `|Φ|` of a circuit-CSP and step counts are
+    data, constrained by the named hypotheses of §3.7, and the statements hold for all such data.
+    Pieces ([Ant26, Definition 7]) are opaque. That `L ∈ E^NP` is not formalized.
+  * Theorem 8.1 and Proposition 8.12 do not assume [Ant26, Theorem A(a)], which the paper assumes:
+    the bounds on `e_ℓ` that the paper takes from it are proved (`wp_ant26_Aa_bounds`).
+  * `desc E` is the bit count of the display after Definition 8.3, with an explicit header. Like the
+    display, it does not record the individual fan-ins; an encoding that also marks the end of each
+    predecessor list takes at most twice as many bits. Only the bit count enters, through
+    `wp_hyp_test_iii` and `wp_hyp_framework`.
+  * Lemma 8.8 is formalized relative to the decoders `Dec_n`, which are data with the properties of
+    Lemma 8.6 (`wp_hyp_construction`). The constants of a construction circuit are gates of fan-in
+    zero, and those of `Dec_n` count among its at most `c n` gates. Part (i) holds for every `n`;
+    part (ii) is stated for test circuits whose output is not a constant, since a constant has no
+    wires. Normalizing works in one pass in topological order and keeps the gates that the output
+    does not read, as the paper's procedure does.
+  * Lemma 8.9 is formalized only for the machine `𝒜` of the proof of Theorem 8.1
+    (`wp_lem_framework`), which answers directly on a constant output and otherwise reports
+    unsatisfiability exactly when the network algorithm outputs `0`. This is weaker than the
+    paper's Lemma 8.9, which holds for every deterministic machine that reports correctly whether
+    a circuit is satisfiable; the proof of Theorem 8.1 applies the lemma only to this machine. The
+    nondeterministic step of its proof is the named hypothesis `wp_hyp_framework`.
+  * Lemma 8.5 (i)–(iii) is formalized for every circuit, which is normalized by construction; the
+    condition that the output is not constant is not needed. The first half of part (iv) is the
+    hypothesis `wp_hyp_csp_len`, and the second half enters `wp_hyp_runA`.
+  * In Definition 8.10 the occurrences of each variable are listed in the lexicographic order of
+    (constraint, position); the paper allows any order, and Lemma 8.11 holds for each. The
+    algorithmic condition of Lemma 8.11 is the hypothesis `wp_hyp_network_tau`.
+  * Not formalized: Remark 8.2; the comparison with other work and the cited facts on threshold gates
+    in the introduction of Section 8; "The idea"; the outline of the proof of Lemma 8.6; the
+    membership `L ∈ E^NP` after Definition 8.7; Remark 8.13; Section 8.5 (the limits of the method).
 * **Theorem 3.3 and Corollaries 3.6 and 4.6:** see §6. Remarks 3.4 and 3.5 are not formalized.
   * In `M_thm`, `k₁` is chosen after `q, m, w`, which is equivalent.
   * `M_cor_cc0` states `2 ≤ m` explicitly.
@@ -2846,7 +3340,7 @@ Encoding choices, none of which changes a printed statement:
     through `ℚ` or modulo primes `p ≥ 7` combined by the Chinese remainder theorem, and the claim
     that the covering and intersecting products improve in the same way. For the covering product,
     the identity `f ∗_c g = μ(ζf · ζg)` and the circuits for the transforms are the additional
-    statements `II_13_transforms` and `II_13_cost` (§23);
+    statements `II_13_transforms` and `II_13_cost` (§25);
   * informal claims on random flat directions: "`k₀(m)` grows polynomially in `m`" (Theorems 7.81
     and 7.86), which has no formal content, since `ε_m` may depend on `m` (set `ε_m(k) = 1` below any
     threshold); the remark that `k₀` is astronomically large (Theorems 7.57, 7.81 and 7.86, with
@@ -2873,15 +3367,20 @@ Encoding choices, none of which changes a printed statement:
   5.6), Esseen's inequality (Lemmas 7.11 and 7.15), Chatterjee's concentration inequality for
   exchangeable pairs (Lemma 3.35), the self-bounding inequalities used in Section 7.8, the ranked
   transform of Björklund, Husfeldt, Kaski and Koivisto (Proposition 5.16, through `II_13_identity`),
-  and Toom-3 multiplication of polynomials (Proposition 5.16).
+  and Toom-3 multiplication of polynomials (Proposition 5.16). In Section 5.8, the adders, Barrett
+  reduction for the field operations of `𝔽_p` and the decoder of a shift amount (Theorem 5.34) are
+  proved as well; the circuits of Schönhage and Strassen are the hypothesis `SS_mult` (§3.5).
 
-## 23. Additional statements (`EpRigidity/Statements/PaperII.lean`)
+## 25. Additional statements (`EpRigidity/Statements/PaperII.lean`, and `wp_ant26_Aa_bounds`)
 
 These statements are not results of the paper. They are proved in the same development, and their
 hypotheses are listed in §1 and described in §3. Several of them are ingredients of the proofs of
 Section 5: `II_3_gram` and `II_3_price` (Lemma 5.3), `II_7` (Theorem 5.9(a) and
 Corollary 5.10(a)), `II_8_cost` (Theorem 5.9(b)), `II_10_identity` (Corollary 5.10(a)), `II_12_*`
-(Proposition 5.15) and `II_13_*` (Proposition 5.16).
+(Proposition 5.15) and `II_13_*` (Proposition 5.16). The statement `wp_ant26_Aa_bounds`
+(`EpRigidity/Statements/S8WP.lean`) is a bound from the cited preprint [Ant26], which the paper
+assumes in Section 8; it is used for the display after the quoted Theorem B (`wp_eq_levels`) and for
+Theorem 8.1.
 
 | statement | content |
 |---|---|
@@ -2895,16 +3394,20 @@ Corollary 5.10(a)), `II_8_cost` (Theorem 5.9(b)), `II_10_identity` (Corollary 5.
 | `II_10_identity` | `M_φ^{⊗n} = Z_n diag((φ−1)^{\|T\|}) Z_nᵀ`. |
 | `II_12_identity`, `II_12_hadamard`, `II_12_cost` | Subset convolution in characteristic two: kernel factorization, the Hadamard convolution theorem, and an operation count assuming `BB_F6`. The operation count consists of the gates of the linear circuits plus `5·2^n` pointwise operations. |
 | `II_13_identity`, `II_13_transforms`, `II_13_cost` | The ranked transform, the covering product, and an operation count assuming `BB_F7_two`. The operation count uses `2^n · pm(n+1)` polynomial products, for an arbitrary polynomial-multiplication cost function `pm` with `pm(j) ≤ C' j^{1+ε}`, which is an explicit premise. |
+| `wp_ant26_Aa_bounds` | For `x₀ ≥ 18` and every `ℓ`, `½ρ^ℓ ≤ e_ℓ ≤ 0.85ρ^ℓ`, the bounds of [Ant26, Theorem A(a)] on `e_ℓ`, proved from the recursions for `K_ℓ` and `e_ℓ` (§23). The paper assumes them, so in the formalization Theorem A(a) is not a hypothesis. |
 
-## 24. Axioms
+## 26. Axioms
 
 In a file importing `EpRigidity.All`, `#print axioms` gives exactly
-`[propext, Classical.choice, Quot.sound]` for each of the 166 theorems listed in §1 (for
+`[propext, Classical.choice, Quot.sound]` for each of the 189 theorems listed in §1 (for
 Theorem 7.59 these are `DT.V3_DT_holds`, `DT.V3_DT_asymp_holds` and `nc_thm_DT82_holds`; theorems
 inside a namespace are named as in §1). None depends on `sorryAx` or `Lean.ofReduceBool`. The same
 holds for the reductions `I_8_general_of`, `I_9_general_of`, `I_10_of`, `I_14_of_I_9`,
 `I_14_asymptotic_of`, `M_cor_cc0_of`, `ThmM.M_thm_of_osl`, for `ThmM.osl_holds`, for
 `act205_holds` and for `nc_rd_move_b` (part (b) of `nc_rd_move`); `nc_lem_flat_of_act` uses no other
-axioms, since `nc_lem_flat_holds` is `nc_lem_flat_of_act act205_holds`. The named hypotheses of §3,
-including `BB_F_T12_Z3`, and the premise `unb_lem_K2dense` (§3.4) are `Prop`-valued definitions
-without proofs; they are not axioms and occur only as premises of statements.
+axioms, since `nc_lem_flat_holds` is `nc_lem_flat_of_act act205_holds`. It also holds for the
+auxiliary theorems `INT_L82_of_noports`, `not_admitsPorts_of_weakETH` and
+`C11Circ.netshiftBound_widen` of Section 5.8, none of which is used by a statement. The named
+hypotheses of §3, including `BB_F_T12_Z3`, and the premises `unb_lem_K2dense` (§3.4) and
+`unb_lem_noports` (§3.6) are `Prop`-valued definitions without proofs; they are not axioms and occur
+only as premises of statements.

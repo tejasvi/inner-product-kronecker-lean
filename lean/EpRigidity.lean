@@ -44,3 +44,11 @@ import EpRigidity.Statements.S3Mo
 import EpRigidity.Defs.Monomial
 import EpRigidity.HypothesesV5
 import EpRigidity.Statements.S5K2
+import EpRigidity.Defs.Networks
+import EpRigidity.Defs.C11Notions
+import EpRigidity.HypothesesV6
+import EpRigidity.Statements.S5C11
+import EpRigidity.Defs.WPModel
+import EpRigidity.Defs.WPWitness
+import EpRigidity.HypothesesV6WP
+import EpRigidity.Statements.S8WP

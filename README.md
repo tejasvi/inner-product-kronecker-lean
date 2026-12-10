@@ -4,14 +4,18 @@ This is the Lean 4 formalization that accompanies the paper
 
 > Tejasvi Singh Tomar, *Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth*, 2026. https://doi.org/10.5281/zenodo.24753928
 
-Result numbers are those of the version of the paper submitted to arXiv as 2612.00720v4, the first with Section 5.7.
+Result numbers are those of the version of the paper that becomes arXiv:2612.00720v5, which adds Section 5.8, on
+shifting and multiplication, whose lower bounds assume variable-count Weak ETH and use results of an OpenAI preprint,
+and a new Section 8, whose wire lower bounds for E^NP against gates of large fan-in assume results of an Anthropic
+preprint. Version 3 of the Zenodo record, https://doi.org/10.5281/zenodo.24865502, and tag `v3` of the GitHub repository hold the formalization for
+arXiv:2612.00720v4, with 166 formal statements.
 
-The development contains 166 formal statements, all proved; 15 of them are additional statements, not results of
-the paper. The others cover Lemma 2.3, Theorem M and Corollary 3.6, every numbered result of Sections 3.9, 3.10, 5 and 7
-of the paper except those listed in `FORMALIZATION.md`, and the results of Sections 4 and 6 listed there.
-In Section 5.7, Lemma 5.17 is formalized without named hypotheses; Lemma 5.19 and Proposition 5.20 are formalized under the same named hypotheses as Lemma 5.3 and Theorem 5.4, respectively; and Theorem 5.21, Corollary 5.22 and the remark on monomial factors after it are formalized under those of Theorem 5.4 and, in addition, Lemma 5.18. Lemma 5.18 is proved in the paper but not in Lean, because its proof uses linear algebraic groups and their Lie algebras, which Mathlib does not provide.
-For every theorem, the axiom check reports only `propext`, `Classical.choice` and `Quot.sound`, and the development
-contains no `sorry` and no `native_decide`. `FORMALIZATION.md` describes the formalization in detail:
+The development contains 189 formal statements, all proved; some of them take named hypotheses, explicit premises
+that state results the development does not prove (see the section Assumptions below). Sixteen of the 189 are additional
+statements, not results of the paper. The others cover Lemma 2.3, Theorem M and Corollary 3.6, every numbered result of
+Sections 3.9, 3.10, 5, 7 and 8 of the paper except those listed in `FORMALIZATION.md`, and the results of Sections 4
+and 6 listed there. For every theorem, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`, and
+the development contains no `sorry` and no `native_decide`. `FORMALIZATION.md` describes the formalization in detail:
 the key from the results of the paper to the Lean statements, the named hypotheses and their sources, the differences
 between the paper and the Lean statements, and what is not formalized.
 
@@ -31,18 +35,38 @@ def M_thm : Prop :=
 and the theorem `M_thm_holds : M_thm` proves it. Here `Dm m` is the constant D of Theorem 3.3, `epsM ((2 * w + 1) ^ Dm m) q`
 is its ε, and `ModSymComputesIPq q m w k s` says that a circuit as above computes inner product modulo q or its
 negation on {0,1}^k × {0,1}^k, where the circuit has s bottom gates with weights in {−w, …, w}, and its top gate has
-arbitrary integer multiplicities and accepting set {0} or its complement. Theorem M, Corollary 3.6 and the results of
-Sections 3.9, 3.10 and 7 take no named hypothesis. The lower bounds of Sections 4 to 6 of the paper, except the bounded-coefficient bound of Remark
-5.6, assume the paper’s Hypothesis F, namely that Theorem 1.2 of the OpenAI preprint [1] holds in dimension two, and
-they use further results of [1] and results of the second OpenAI preprint [2]. Several upper bounds and algorithms of
-Section 5, unconditional in the paper, use results that [2] proves without Hypothesis F. In Lean, results of [1] and
-[2], and the conclusion of Lemma 5.18 of the paper (the premise `unb_lem_K2dense`), enter only as named hypotheses, explicit premises of the statements that use them, never as axioms; Hypothesis F
-itself is not stated, and the proofs of the results taken as hypotheses are not formalized.
+arbitrary integer multiplicities and accepting set {0} or its complement.
+
+## Assumptions
+
+Theorem M, Corollary 3.6 and the results of Sections 3.9, 3.10 and 7 use no hypothesis. The lower bounds of Sections 4
+to 6 of the paper, except the bounded-coefficient bound of Remark 5.6 and the lower bounds of Section 5.8, assume the
+paper’s Hypothesis F, namely that Theorem 1.2 of the OpenAI preprint [1] holds in dimension two, and they use further
+results of [1] and results of the OpenAI preprint [2]. Several upper bounds and algorithms of Section 5, unconditional in
+the paper, use results that [2] proves without Hypothesis F. The lower bounds of Section 5.8 do not use Hypothesis F:
+they assume variable-count Weak ETH, or only that characteristic zero admits no ports, which Weak ETH implies, both in
+the sense of the OpenAI preprint [3]; they use results of [3], which rest on results of [1] and of the OpenAI preprint
+[4]. The dichotomy of Corollary 5.38, that either these lower bounds hold or some language in E^NP needs circuits of
+size n^(1+ε), assumes neither Weak ETH nor that characteristic zero admits no ports; besides results of [3], it uses a theorem of the research note [5]. The lower bounds of Section 8 use none of these works; they
+assume results of the Anthropic preprint [6], and their construction follows the proof of Corollary 1.4 of the OpenAI
+preprint [7]; that proof uses only published work of Williams (SIAM J. Comput., 2013), of Jahanjou, Miles and Viola
+(ICALP 2015), and of Žák (Theoret. Comput. Sci., 1983).
+
+The results that the development uses but does not prove enter it only as named hypotheses, explicit premises of the
+statements that use them, never as axioms. They are results of [1], [2], [3], [5] and [6] (except the bounds of
+Theorem A(a) of [6] that Section 8 uses, which the development proves as an additional statement); the circuits of
+Schönhage and Strassen; Lemmas 5.18, 5.27 and 8.6 of the paper; the length
+bound of Lemma 8.5(iv); and steps at the level of algorithms and machines. Hypothesis F itself is not stated, and the proofs of the results taken as hypotheses are not
+formalized. In Section 5.8, Weak ETH, the algorithms and membership in E^NP are opaque predicates, so Corollary
+5.38(ii) and Remark 5.39 have content only for the intended notions. In Section 8, multitape Turing machines and the word model of [6] are
+not formalized: step counts and operation counts are data constrained only by premises, so the formal Theorem 8.1
+verifies the counting and the cost arithmetic; its content depends on these premises holding for the actual machines.
+That the language of Theorem 8.1 lies in E^NP is not formalized either.
 
 ## Contents
 
-In the Zenodo record, https://doi.org/10.5281/zenodo.24865502, the files are `FORMALIZATION.md`, this README, `LICENSE` and
-`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v3` holds the same files, with
+In the Zenodo record, https://doi.org/10.5281/zenodo.24873156, the files are `FORMALIZATION.md`, this README, `LICENSE` and
+`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v4` holds the same files, with
 `lean.tar.gz` unpacked. Inside `lean/`, `STATEMENTS.md` lists every Lean statement with the result it formalizes, its
 module, its hypotheses and its axioms, the statements are in `EpRigidity/Statements/`, and a statement `X` is proved by
 a theorem `X_holds`, possibly in a namespace.
@@ -65,13 +89,28 @@ then checks every module of the project. `FORMALIZATION.md` shows how to print t
 
 ## References
 
-The paper and `FORMALIZATION.md` cite [1] as [64] and [2] as [66].
+The paper and `FORMALIZATION.md` cite [1] as [78], [2] as [81], [3] as [82], [4] as [77], [5] as [41], [6] as [11] and [7] as [80].
 
 [1] OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors*, OpenAI Math Release preprint, November 24, 2026.
 https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf
 
 [2] OpenAI, *The logarithmic exponent of finite Fourier transforms*, OpenAI Math Release preprint, November 24, 2026.
 https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf
+
+[3] OpenAI, *The logarithmic exponent of integer multiplication on tapes*, OpenAI Math Release preprint, November 24, 2026.
+https://github.com/openai/math/blob/main/preprints/The-logarithmic-exponent-of-integer-multiplication-on-tapes-November-24-2026/paper.pdf
+
+[4] OpenAI, *Circuit lower bounds for Hamiltonian cycle and the permanent*, OpenAI Math Release preprint, November 24, 2026.
+https://github.com/openai/math/blob/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf
+
+[5] Charlie Cruz, *Almost-everywhere circuit lower bounds for $\mathrm{E}^{\mathrm{NP}}$ from sparse 3-SAT algorithms*, research note 02, November 23, 2026, revised November 25, 2026, GitHub repository.
+https://github.com/SeniorMars/ai-research
+
+[6] Anthropic, *A $2^{o(n)}$ time algorithm for 3-SAT*, preprint, October 26, 2026, hexagon:2610.00577v1.
+https://github.com/anthropics/formal-math/blob/main/eth/paper.pdf
+
+[7] OpenAI, *The Exponential Time Hypothesis is false*, OpenAI Math Release preprint, October 25, 2026.
+https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf
 
 ## License and citation
 

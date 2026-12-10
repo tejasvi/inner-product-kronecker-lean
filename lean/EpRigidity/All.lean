@@ -395,5 +395,35 @@ import EpRigidity.Proofs.V5.K2ThmMain
 import EpRigidity.Proofs.V5.K2ThmTarget
 import EpRigidity.Proofs.V5.K2ProdRank
 import EpRigidity.Proofs.V5.K2ProdTest
+import EpRigidity.Proofs.V6.C11CircEval
+import EpRigidity.Proofs.V6.C11CircNet
+import EpRigidity.Proofs.V6.C11CircNetDAG
+import EpRigidity.Proofs.V6.C11CircNetGraph
+import EpRigidity.Proofs.V6.C11CircOps
+import EpRigidity.Proofs.V6.C11Core
+import EpRigidity.Proofs.V6.C11Dich
+import EpRigidity.Proofs.V6.C11Exp
+import EpRigidity.Proofs.V6.C11Final
+import EpRigidity.Proofs.V6.C11NetPrice
+import EpRigidity.Proofs.V6.C11NetShift
+import EpRigidity.Proofs.V6.C11UpArith
+import EpRigidity.Proofs.V6.C11UpBool
+import EpRigidity.Proofs.V6.C11UpF2
+import EpRigidity.Proofs.V6.C11UpFinal
+import EpRigidity.Proofs.V6.C11UpInt
+import EpRigidity.Proofs.V6.C11UpModP
+import EpRigidity.Proofs.V6.WPCost
+import EpRigidity.Proofs.V6.WPCsp
+import EpRigidity.Proofs.V6.WPFramework
+import EpRigidity.Proofs.V6.WPLevels
+import EpRigidity.Proofs.V6.WPMain
+import EpRigidity.Proofs.V6.WPMainB
+import EpRigidity.Proofs.V6.WPMainReduce
+import EpRigidity.Proofs.V6.WPNetBounds
+import EpRigidity.Proofs.V6.WPNetValue
+import EpRigidity.Proofs.V6.WPNormalize
+import EpRigidity.Proofs.V6.WPPartA
+import EpRigidity.Proofs.V6.WPPartB
+import EpRigidity.Proofs.V6.WPTest
 /-! Aggregate of all proof modules.  Building this file checks the whole development, and
 `#print axioms` for every `*_holds` theorem can be run in a file that imports it. -/
