@@ -4,15 +4,23 @@ This is the Lean 4 formalization that accompanies the paper
 
 > Tejasvi Singh Tomar, *Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth*, 2026. https://doi.org/10.5281/zenodo.24753928
 
-Result numbers are those of the version of the paper that becomes arXiv:2612.00720v5, which adds Section 5.8, on
-shifting and multiplication, whose lower bounds assume variable-count Weak ETH and use results of an OpenAI preprint,
-and a new Section 8, whose wire lower bounds for E^NP against gates of large fan-in assume results of an Anthropic
-preprint. Version 3 of the Zenodo record, https://doi.org/10.5281/zenodo.24865502, and tag `v3` of the GitHub repository hold the formalization for
+Result numbers are those of the version of the paper that becomes arXiv:2612.00720v6, which adds Section 6.7, on an
+unconditional exponential lower bound for a language in E^NP against SUM∘ETHR and exact SUM∘THR circuits at
+infinitely many input lengths, and Appendix B, which proves the case of a reduction of Ben-Sasson and Viola that
+this bound uses; neither is formalized.
+
+Version 5 of the Zenodo record and tag `v5` of the GitHub repository change documentation only. No Lean file
+changed: `lean.tar.gz` is byte-identical to that of version 4, https://doi.org/10.5281/zenodo.24873156, which, like tag `v4`,
+accompanies arXiv:2612.00720v5. `FORMALIZATION.md` and this README are updated for the new version of the paper;
+`lean/STATEMENTS.md`, the list of Lean statements inside the unchanged archive, still names the results by the right
+numbers, since the results of arXiv:2612.00720v5 keep their numbers in the new version.
+Version 3 of the Zenodo record, https://doi.org/10.5281/zenodo.24865502, and tag `v3` hold the formalization for
 arXiv:2612.00720v4, with 166 formal statements.
 
 The development contains 189 formal statements, all proved; some of them take named hypotheses, explicit premises
 that state results the development does not prove (see the section Assumptions below). Sixteen of the 189 are additional
-statements, not results of the paper. The others cover Lemma 2.3, Theorem M and Corollary 3.6, every numbered result of
+statements, not results of the paper. The others cover Lemma 2.3, Theorem M (Theorem 3.3 of the paper) and Corollary
+3.6, every numbered result of
 Sections 3.9, 3.10, 5, 7 and 8 of the paper except those listed in `FORMALIZATION.md`, and the results of Sections 4
 and 6 listed there. For every theorem, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`, and
 the development contains no `sorry` and no `native_decide`. `FORMALIZATION.md` describes the formalization in detail:
@@ -40,7 +48,8 @@ arbitrary integer multiplicities and accepting set {0} or its complement.
 ## Assumptions
 
 Theorem M, Corollary 3.6 and the results of Sections 3.9, 3.10 and 7 use no hypothesis. The lower bounds of Sections 4
-to 6 of the paper, except the bounded-coefficient bound of Remark 5.6 and the lower bounds of Section 5.8, assume the
+to 6 of the paper, except the bounded-coefficient bound of Remark 5.6, the lower bounds of Section 5.8 and Theorem
+6.14, assume the
 paper’s Hypothesis F, namely that Theorem 1.2 of the OpenAI preprint [1] holds in dimension two, and they use further
 results of [1] and results of the OpenAI preprint [2]. Several upper bounds and algorithms of Section 5, unconditional in
 the paper, use results that [2] proves without Hypothesis F. The lower bounds of Section 5.8 do not use Hypothesis F:
@@ -50,7 +59,9 @@ the sense of the OpenAI preprint [3]; they use results of [3], which rest on res
 size n^(1+ε), assumes neither Weak ETH nor that characteristic zero admits no ports; besides results of [3], it uses a theorem of the research note [5]. The lower bounds of Section 8 use none of these works; they
 assume results of the Anthropic preprint [6], and their construction follows the proof of Corollary 1.4 of the OpenAI
 preprint [7]; that proof uses only published work of Williams (SIAM J. Comput., 2013), of Jahanjou, Miles and Viola
-(ICALP 2015), and of Žák (Theoret. Comput. Sci., 1983).
+(ICALP 2015), and of Žák (Theoret. Comput. Sci., 1983). Theorem 6.14 uses none of the preprints above, nor the
+research note: it combines a reduction of Ben-Sasson and Viola (ICALP 2014), whose case for multitape Turing machines
+with running time a power of two is proved in Appendix B, with algorithms of Williams (CCC 2018).
 
 The results that the development uses but does not prove enter it only as named hypotheses, explicit premises of the
 statements that use them, never as axioms. They are results of [1], [2], [3], [5] and [6] (except the bounds of
@@ -65,8 +76,8 @@ That the language of Theorem 8.1 lies in E^NP is not formalized either.
 
 ## Contents
 
-In the Zenodo record, https://doi.org/10.5281/zenodo.24873156, the files are `FORMALIZATION.md`, this README, `LICENSE` and
-`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v4` holds the same files, with
+In the Zenodo record, https://doi.org/10.5281/zenodo.25090401, the files are `FORMALIZATION.md`, this README, `LICENSE` and
+`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v5` holds the same files, with
 `lean.tar.gz` unpacked. Inside `lean/`, `STATEMENTS.md` lists every Lean statement with the result it formalizes, its
 module, its hypotheses and its axioms, the statements are in `EpRigidity/Statements/`, and a statement `X` is proved by
 a theorem `X_holds`, possibly in a namespace.
@@ -89,7 +100,7 @@ then checks every module of the project. `FORMALIZATION.md` shows how to print t
 
 ## References
 
-The paper and `FORMALIZATION.md` cite [1] as [78], [2] as [81], [3] as [82], [4] as [77], [5] as [41], [6] as [11] and [7] as [80].
+The paper and `FORMALIZATION.md` cite [1] as [79], [2] as [82], [3] as [83], [4] as [78], [5] as [42], [6] as [11] and [7] as [81].
 
 [1] OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors*, OpenAI Math Release preprint, November 24, 2026.
 https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf
