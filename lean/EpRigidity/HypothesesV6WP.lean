@@ -31,7 +31,13 @@ namespace WP
 /-- **[Ant26, Theorem B], with the choice of `x₀`.** There are pieces with parameters
 `(1/√2, c_B)` for an absolute constant `c_B` ([Ant26, Definition 7]; pieces are not formalized and
 `Pieces ρ c` is an opaque predicate), and `x₀` is an integer with `x₀ ≥ 18` and
-`2^{x₀} ≥ c_B + 5`. The paper takes the least such `x₀`. -/
+`2^{x₀} ≥ c_B + 5`. The paper takes the least such `x₀`.
+
+This hypothesis is nearly vacuous. The predicate `Pieces` occurs in no other definition, and the
+statements quantify over it, so the hypothesis holds for the predicate that is always true (with
+`c_B = 0`) and every `x₀ ≥ 18`. In the formal statements it therefore amounts to the numerical
+premise `x₀ ≥ 18`. The content of [Ant26, Theorem B] enters only through `wp_hyp_ant26_Ab`, which
+states [Ant26, Theorem A(b)] for the pieces of Theorem B (`ρ = 1/√2`, with the constant `C₀`). -/
 def wp_hyp_ant26_B (Pieces : ℝ → ℝ → Prop) (x₀ : ℕ) : Prop :=
   ∃ cB : ℝ, Pieces rho cB ∧ 18 ≤ x₀ ∧ cB + 5 ≤ 2 ^ x₀
 

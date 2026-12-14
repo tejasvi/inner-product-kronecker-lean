@@ -8,8 +8,12 @@ import EpRigidity.HypothesesV5
 "`T ∈ closure(C_s(h))`" is `T ∈ matZariskiClosure (CsSet K s ι ι)`: the Zariski closure, over the field `K`
 of the statement, of the transfers of feedback systems with at most `s` states. Hypothesis F enters in
 the form used for Theorem 5.4 (`ListPricesHyp`, `BB_F_L33`). Lemma 5.18 (density) is stated in
-`EpRigidity.HypothesesV5` (`unb_lem_K2dense`) and enters Theorem 5.21, Corollary 5.22 and the remark on
-monomial factors as an explicit hypothesis. `IsMonomialMat` and `monoWords` are in
+`EpRigidity.HypothesesV5` (`unb_lem_K2dense`). It enters Theorem 5.21, Corollary 5.22 and the remark
+on monomial factors below as an explicit hypothesis. It is proved, as `unb_lem_K2dense_holds`
+(`EpRigidity.K2Dense.Dense`). `BB_F_L33` is also proved, as `F82.BB_F_L33_holds`
+(`EpRigidity.F82.L33`). So the three statements also hold with only the premises `ListPricesHyp`
+and `BB_F_L33` (`unb_thm_K2_F` etc., `EpRigidity.K2Dense.Statements`), and with only
+`ListPricesHyp` (`unb_thm_K2_LP` etc., `EpRigidity.Combined.K2`). `IsMonomialMat` and `monoWords` are in
 `EpRigidity.Defs.Monomial`. The statements are over every field `K`, with closures over `K`; at the
 algebraic closure they are the paper's statements, and the paper's statements imply them.
 -/
@@ -91,7 +95,9 @@ def unb_prop_K2block : Prop :=
         matZariskiClosure (CsSet K s (Fin k → Fin q) (Fin k → Fin q)) →
       cK2block q * (q : ℝ) ^ k * Real.sqrt k ≤ s
 
-/-- **Theorem 5.21** (Kronecker powers of every size). Assume Hypothesis F and Lemma 5.18 (density).
+/-- **Theorem 5.21** (Kronecker powers of every size). Assume Hypothesis F and Lemma 5.18 (density);
+Lemma 5.18 is proved (`unb_lem_K2dense_holds`), and `unb_thm_K2_F`, `unb_thm_K2_LP` are this
+statement without that premise, respectively without it and `BB_F_L33`.
 There are absolute constants `c₀ > 0` (that of Theorem 5.4) and `K₀` (that of Proposition 5.20) such
 that for every field `K`, `q ≥ 2` and nonmonomial `A ∈ GL_q(K)`, with `R = q² − q` (the paper's
 `c_q = c₀/R` for even `q` and `c_q = c/R` for odd `q`):
@@ -116,7 +122,9 @@ def unb_thm_K2 : Prop :=
       A.det ≠ 0 → ¬ IsMonomialMat A → ∀ k s : ℕ, 1 ≤ k →
         HasBinCircuit K (kronProdQ (fun _ : Fin k => A)) s → c' * (q : ℝ) ^ k * Real.sqrt k ≤ s)
 
-/-- **Corollary 5.22** (mixed products). Assume Hypothesis F and Lemma 5.18 (density). Theorem 5.21
+/-- **Corollary 5.22** (mixed products). Assume Hypothesis F and Lemma 5.18 (density); Lemma 5.18 is
+proved (`unb_lem_K2dense_holds`), and `unb_cor_K2mixed_F`, `unb_cor_K2mixed_LP` are this statement
+without that premise, respectively without it and `BB_F_L33`. Theorem 5.21
 holds for `A₁ ⊗ ⋯ ⊗ A_k` with `A₁, …, A_k ∈ GL_q(K)` all nonmonomial (the factors may differ) in place
 of `A^{⊗k}`: the bounds for the closures with the constants `c₀/R` and `c_q/R`, and the bound
 `C_K(A₁ ⊗ ⋯ ⊗ A_k) ≥ c'_q q^k √k` for every `k ≥ 1`. (The constants that serve here also serve for
@@ -134,7 +142,9 @@ def unb_cor_K2mixed : Prop :=
       ∀ s : ℕ, 1 ≤ k → HasBinCircuit K (kronProdQ A) s → c' * (q : ℝ) ^ k * Real.sqrt k ≤ s)
 
 /-- **The remark on monomial factors after Corollary 5.22** (`q` even). Assume Hypothesis F and
-Lemma 5.18 (density).
+Lemma 5.18 (density); Lemma 5.18 is proved (`unb_lem_K2dense_holds`), and `unb_rem_K2monomial_F`,
+`unb_rem_K2monomial_LP` are this statement without that premise, respectively without it and
+`BB_F_L33`.
 There is an absolute `c₀ > 0` such that for even `q ≥ 2`, invertible `A₁, …, A_k ∈ K^{q×q}` each
 monomial or nonmonomial, with `k′ ≥ 1` nonmonomial factors: `A₁ ⊗ ⋯ ⊗ A_k ∈ closure(C_s(q^k))`
 implies `s ≥ (c₀/R)·q^k·√k′`. -/

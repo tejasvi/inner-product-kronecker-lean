@@ -168,7 +168,8 @@ def wp_lem_framework : Prop :=
 
 /-- **Theorem 8.1**, with the results of [Ant26] used (Theorem B, Theorem A(b), Lemma 8), the
 properties of the witness-language construction and every statement about the machine models as
-explicit premises. `L` is the witness language `WPData.L` of Definition 8.7.
+explicit premises. The premise for Theorem B, `wp_hyp_ant26_B`, is nearly vacuous: since `Pieces`
+occurs nowhere else, it amounts to `x₀ ≥ 18`, and Theorem B enters through `wp_hyp_ant26_Ab`. `L` is the witness language `WPData.L` of Definition 8.7.
 (a) There is a constant `c > 0` such that for every `K : ℕ → ℕ` with positive values,
 `K(N) → ∞` and `K(N) ≤ N^{1/10}` for `N ≥ 1`, for infinitely many `N` no circuit with at most
 `c N √(log K(N))` wires and fan-in at most `N/K(N)⁸` computes `L` on `{0,1}^N`.

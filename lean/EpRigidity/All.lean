@@ -425,5 +425,8 @@ import EpRigidity.Proofs.V6.WPNormalize
 import EpRigidity.Proofs.V6.WPPartA
 import EpRigidity.Proofs.V6.WPPartB
 import EpRigidity.Proofs.V6.WPTest
+import EpRigidity.K2Dense.All
+import EpRigidity.F82.All
+import EpRigidity.Combined.K2
 /-! Aggregate of all proof modules.  Building this file checks the whole development, and
 `#print axioms` for every `*_holds` theorem can be run in a file that imports it. -/

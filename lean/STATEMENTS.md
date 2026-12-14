@@ -2,7 +2,8 @@
 
 This Lean 4 development formalizes results of the paper *Lower bounds for inner product and
 Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth*. This file
-covers all 189 statements of the development. For each one it gives the corresponding result of the
+covers all 213 statements of the development (189 in the previous record; the 24 statements added
+in this record are listed in §1, "Statements added in this record"). For each one it gives the corresponding result of the
 paper (with the paper's numbering), the theorem that proves it, its module, the named hypotheses it
 takes, and the axioms it uses.
 
@@ -20,18 +21,28 @@ statements are in
 * the fifteen files `EpRigidity/Statements/S7*.lean` (`tp_*`, `nc_*`, `ncm_*`, Sections 7.1–7.8 and
   7.10–7.17 of the paper, including Theorem 7.59 with the constant `82`),
 * `EpRigidity/Statements/S8WP.lean` (`wp_*`, in the namespace `WP`, Section 8 of the paper),
+* `EpRigidity/K2Dense/Statements.lean` (`unb_*_F`), `EpRigidity/F82/NoL33.lean` (`*_noL33`),
+  `EpRigidity/F82/NoF6.lean` (`*_F7`) and `EpRigidity/Combined/K2.lean` (`unb_*_LP`): the
+  statements added in this record, which restate statements above without premises that are now
+  proved (§1). The premises `unb_lem_K2dense` (`EpRigidity/HypothesesV5.lean`) and `BB_F_L33`
+  (`EpRigidity/HypothesesV3.lean`) are proved as `unb_lem_K2dense_holds` and `F82.BB_F_L33_holds`.
 * `EpRigidity/Statements/PaperII.lean` (`II_*`). These are additional statements, which are not
   results of the paper (§25). Several of them are used in the proofs of the results of Section 5.
-  One statement of `S8WP.lean`, `wp_ant26_Aa_bounds`, is also an additional statement: a bound from
-  the cited preprint [Ant26] that the paper assumes and the development proves (§25).
+  Two statements of `F82/NoF6.lean`, `II_7_F7` and `II_12_cost_F7`, and one statement of
+  `S8WP.lean`, `wp_ant26_Aa_bounds`, are also additional statements; the last is a bound from the
+  cited preprint [Ant26] that the paper assumes and the development proves (§25).
 
-All 189 statements are proved, and each proof uses only the axioms `propext`, `Classical.choice` and
+All 213 statements are proved, and each proof uses only the axioms `propext`, `Classical.choice` and
 `Quot.sound`. Results of the cited preprints and of the cited literature enter only as named
-`Prop`s, taken as explicit hypotheses of the statements (§3), never as axioms. Two results of the
-paper itself are not formalized, and enter in the same way, as explicit premises of the statements
-that use them (§3): Lemma 5.18 (density), which the paper proves with linear algebraic groups and
-their Lie algebras (`unb_lem_K2dense`), and Lemma 5.27 (no ports), which the paper proves by
-inspecting the proof of a cited result and the statement of another (`unb_lem_noports`).
+`Prop`s, taken as explicit hypotheses of the statements (§3), never as axioms. Besides Lemma 8.6, the
+length bound of Lemma 8.5(iv) and Lemma 8.8(iii), which enter as hypotheses of Section 8 (§3.7), one
+mathematical lemma of the paper is not formalized and enters in the same way, as an explicit premise
+of the statements that use it (§3.6): Lemma 5.27 (no ports), which the paper proves by inspecting the proof of a cited
+result and the statement of another (`unb_lem_noports`). The conclusion of Lemma 5.18 (density),
+`unb_lem_K2dense`, is an explicit premise of the statements `unb_thm_K2`, `unb_cor_K2mixed` and
+`unb_rem_K2monomial`, and it is proved (`unb_lem_K2dense_holds`, §3.4), so these three are also
+stated without it. The hypothesis `BB_F_L33` ([F, Lemma 3.3]) is also proved
+(`F82.BB_F_L33_holds`, §3.2).
 Algorithms, multitape Turing machines and the word model of the counting algorithm cited in
 Section 8 are not formalized either: the statements about them that Sections 5.8 and 8 use are named
 hypotheses (§3.5, §3.7). All results of Sections 3.9, 3.10 and 7 are unconditional, as in the paper.
@@ -73,9 +84,17 @@ Differences between the paper and the Lean statements · 25. Additional statemen
   #print axioms RandHC.tp_cor_hc_holds
   #print axioms unb_cor_weth_holds
   #print axioms WP.wp_thm_main_holds
+  #print axioms unb_lem_K2dense_holds
+  #print axioms F82.BB_F_L33_holds
+  #print axioms unb_thm_K2_LP_holds
   ```
   Theorems inside a namespace are written with it, as in the column "proof" of §1;
-  `open EpRigidity` makes the prefix `EpRigidity.` unnecessary.
+  `open EpRigidity` makes the prefix `EpRigidity.` unnecessary. The files `AxiomsCheck/StatementAxioms.lean`
+  (the axioms of every proof listed in §1) and `AxiomsCheck/AllAxioms.lean` (every theorem of the
+  package, see §26) run these checks for the whole development; they are not part of the library.
+* Lean reserves large thread stacks. Under an address-space limit of 16 GiB per process, some
+  modules fail with "failed to create thread"; building without such a limit, or with
+  `LEAN_NUM_THREADS=1` and smaller thread stacks (the `lean` option `--tstack`), avoids this.
 * No `sorry`, `admit`, `axiom` declaration or `native_decide` occurs in the development.
 * Twelve declarations, in ten proof modules, raise the elaboration time limit for themselves with
   `set_option maxHeartbeats N in` (`V3/DTFinal`, `V3/Nondeg`, `V4/HTRem3`, `V4/HTThm2`,
@@ -345,6 +364,48 @@ which are themselves theorems with standard axioms:
   gate with a `τ`-flat direction is active with probability at most `20.5τ`), proved as
   `act205_holds` (`V4/ActFinal.lean`); `nc_lem_flat_holds` is `nc_lem_flat_of_act act205_holds`.
 
+### Statements added in this record
+
+Each statement `X_F`, `X_LP`, `X_noL33` or `X_F7` below is the statement `X` with the indicated
+premises deleted (for `*_F7`, with `BB_F6` replaced by `BB_F7_two`, `BB_F7_three`; for `V3_sc2_F7`,
+with its component `II_12_cost` replaced by `II_12_cost_F7`) and nothing else changed;
+it is elaborated with the `open` directives of the source file of the original. `unb_lem_K2dense`
+and `BB_F_L33`, formerly a premise and a named hypothesis, are now proved and are listed here as
+statements. Modules are given relative to `EpRigidity/`.
+
+| statement | result of the paper | proof | module | hypotheses | axioms |
+|---|---|---|---|---|---|
+| `unb_lem_K2dense` | Lemma 5.18, its conclusion | `unb_lem_K2dense_holds` | `K2Dense/Dense.lean` | none | std |
+| `BB_F_L33` | Lemma 5.2 ([F, Lemma 3.3]) | `F82.BB_F_L33_holds` | `F82/L33.lean` | none | std |
+| `unb_thm_K2_F` | Theorem 5.21 (`unb_thm_K2` without `unb_lem_K2dense`) | `unb_thm_K2_F_holds` | `K2Dense/Holds.lean` | `ListPricesHyp`, `BB_F_L33` | std |
+| `unb_cor_K2mixed_F` | Corollary 5.22 (`unb_cor_K2mixed` without `unb_lem_K2dense`) | `unb_cor_K2mixed_F_holds` | `K2Dense/Holds.lean` | `ListPricesHyp`, `BB_F_L33` | std |
+| `unb_rem_K2monomial_F` | the remark on monomial factors (`unb_rem_K2monomial` without `unb_lem_K2dense`) | `unb_rem_K2monomial_F_holds` | `K2Dense/Holds.lean` | `ListPricesHyp`, `BB_F_L33` | std |
+| `unb_thm_K2_LP` | Theorem 5.21 (`unb_thm_K2` without `unb_lem_K2dense` and `BB_F_L33`) | `unb_thm_K2_LP_holds` | `Combined/K2.lean` | `ListPricesHyp` | std |
+| `unb_cor_K2mixed_LP` | Corollary 5.22 (without `unb_lem_K2dense` and `BB_F_L33`) | `unb_cor_K2mixed_LP_holds` | `Combined/K2.lean` | `ListPricesHyp` | std |
+| `unb_rem_K2monomial_LP` | the remark on monomial factors (without `unb_lem_K2dense` and `BB_F_L33`) | `unb_rem_K2monomial_LP_holds` | `Combined/K2.lean` | `ListPricesHyp` | std |
+| `V3_nondeg_noL33` | Theorem 5.4 (`V3_nondeg` without `BB_F_L33`) | `V3_nondeg_noL33_holds` | `F82/NoL33.lean` | `ListPricesHyp` | std |
+| `V3_disj_noL33` | Theorem 5.5 | `V3_disj_noL33_holds` | `F82/NoL33.lean` | `ListPricesHyp` | std |
+| `V3_dich_noL33` | Theorem 5.7 | `V3_dich_noL33_holds` | `F82/NoL33.lean` | (a) and the upper bound of (b): none; the lower bound of (b): `ListPricesHyp` | std |
+| `V3_exact_noL33` | Corollary 5.10 (Theorem E) | `V3_exact_noL33_holds` | `F82/NoL33.lean` | (a) `BB_F6`; (b) `ListPricesHyp` | std |
+| `unb_cor_rig_noL33` | Corollaries 5.12 and 5.13 | `unb_cor_rig_noL33_holds` | `F82/NoL33.lean` | the `B'_k` parts and 5.13(b): `ListPricesHyp`; the `B_k` part of 5.12: `BB_F_T12_Z3` | std |
+| `unb_cor_quad_noL33` | Corollary 5.14 | `unb_cor_quad_noL33_holds` | `F82/NoL33.lean` | `ListPricesHyp` | std |
+| `unb_prop_K2block_noL33` | Proposition 5.20 | `unb_prop_K2block_noL33_holds` | `F82/NoL33.lean` | `ListPricesHyp` | std |
+| `unb_thm_K2_noL33` | Theorem 5.21 (`unb_thm_K2` without `BB_F_L33`) | `unb_thm_K2_noL33_holds` | `F82/NoL33.lean` | `unb_lem_K2dense`, `ListPricesHyp` | std |
+| `unb_cor_K2mixed_noL33` | Corollary 5.22 | `unb_cor_K2mixed_noL33_holds` | `F82/NoL33.lean` | `unb_lem_K2dense`, `ListPricesHyp` | std |
+| `unb_rem_K2monomial_noL33` | the remark on monomial factors | `unb_rem_K2monomial_noL33_holds` | `F82/NoL33.lean` | `unb_lem_K2dense`, `ListPricesHyp` | std |
+| `V3_upper_F7` | Theorem 5.9 (`V3_upper` with `BB_F7_two`, `BB_F7_three` for `BB_F6`) | `V3_upper_F7_holds` | `F82/NoF6.lean` | (a) `BB_F7_two`, `BB_F7_three`; (b) `BB_F7_two`; (c) `BB_F7_three` | std |
+| `V3_exact_F7` | Corollary 5.10 (Theorem E) | `V3_exact_F7_holds` | `F82/NoF6.lean` | (a) `BB_F7_two`, `BB_F7_three`; (b) `ListPricesHyp`, `BB_F_L33` | std |
+| `V3_kron_F7` | Corollary 5.11 | `V3_kron_F7_holds` | `F82/NoF6.lean` | `BB_F7_two`, `BB_F7_three` | std |
+| `V3_sc2_F7` | Proposition 5.15 (in part) | `V3_sc2_F7_holds` | `F82/NoF6.lean` | `BB_F7_two`, `BB_F7_three` | std |
+| `II_7_F7` | additional statement (§25) | `II_7_F7_holds` | `F82/NoF6.lean` | `BB_F7_two`, `BB_F7_three` | std |
+| `II_12_cost_F7` | additional statement (§25) | `II_12_cost_F7_holds` | `F82/NoF6.lean` | `BB_F7_two`, `BB_F7_three` | std |
+
+Two further theorems of this record, with standard axioms: `F82.time_expansion` proves
+[F, Lemma 3.3] over every infinite field (`F82/L33.lean`), and `F82.BB_F_L33_holds` is its case for
+algebraically closed fields; `F82.BB_F6_of_F7 : BB_F7_two → BB_F7_three → BB_F6` (`F82/F6.lean`)
+derives [F, Lemma 6.1] from [F, Theorem 5.1] for `ℓ = 2, 3`, and the `*_F7_holds` are obtained
+from the `*_holds` with it.
+
 ## 2. Files
 
 | file | content |
@@ -392,6 +453,12 @@ which are themselves theorems with standard axioms:
 | `EpRigidity/Proofs/V4/*.lean` | the proofs of the statements of §8, §9 and §12–§22 and of `nc_thm_DT82` (§7) (300 files), grouped by prefix as below |
 | `EpRigidity/Proofs/V5/*.lean` | the proofs of the statements of §10 (Section 5.7): `K2Prod*.lean`, `K2Block*.lean` and `K2Thm*.lean` |
 | `EpRigidity/Proofs/V6/*.lean` | the proofs of the statements of §11 (Section 5.8: the 17 modules `C11*.lean`) and of §23 (Section 8: the 13 modules `WP*.lean`) |
+| `EpRigidity/K2Dense/*.lean` | the proof of Lemma 5.18 (`unb_lem_K2dense_holds`, `Dense.lean`): a Jacobian criterion (`Jacobian.lean`), the Jacobian of `diag(t₀)M₀ ⋯ diag(t_r)M_r` (`ProductJacobian.lean`), monomial matrices and words (`Monomial.lean`), conjugation by diagonal and monomial matrices (`Weights.lean`), the first-order dimension count (`Tangent.lean`); the statements `unb_*_F` and their proofs (`Statements.lean`, `Holds.lean`); `All.lean` imports them (§1, §3.4) |
+| `EpRigidity/F82/*.lean` | [F, Lemma 3.3] (`F82.time_expansion`, `F82.BB_F_L33_holds`, `L33.lean`); [F, Lemma 6.1] from [F, Theorem 5.1] (`F82.BB_F6_of_F7`, `F6.lean`); the statements `*_noL33` (`NoL33.lean`) and `*_F7` (`NoF6.lean`) with their proofs; `All.lean` imports them (§1, §3.2) |
+| `EpRigidity/Combined/K2.lean` | the statements `unb_*_LP` (Section 5.7 with `ListPricesHyp` alone) and their proofs (§1, §10) |
+| `AxiomsCheck/AllAxioms.lean` | not part of the library: prints the axioms of every theorem `*_holds` and checks that no theorem of the package uses other axioms (§26) |
+| `AxiomsCheck/StatementAxioms.lean` | not part of the library: `#print axioms` for every proof listed in §1 and for `F82.time_expansion` and `F82.BB_F6_of_F7` (§26) |
+| `AxiomsCheck/Remarks.lean` | not part of the library: checks by `rfl` that `unb_*_F` and `unb_*_LP` are the originals with the premises deleted, and that `wp_hyp_ant26_B` holds for the predicate that is always true and every `x₀ ≥ 18` |
 | `EpRigidity.lean` | imports the definitions, the hypotheses and the statements; a root of `lake build` |
 | `EpRigidity/All.lean` | imports every proof module; a root of `lake build` |
 
@@ -426,12 +493,13 @@ For Sections 4–6 the paper cites two preprints (Sections 5.8 and 8 cite furthe
 
 The conditional results of the paper assume Hypothesis F: Theorem 1.2 of [E] holds in dimension two.
 Under it, Sections 4 and 6 of the paper use Theorems 2.1 and 2.2 and Proposition 2.4 of [F]. The
-lower bounds of Section 5 use, in addition, Lemmas 3.2 and 3.3 of [F], and Corollaries 5.12 (the
+lower bounds of Section 5 use, in addition, Lemmas 3.2 and 3.3 of [F] (Lemma 3.3 is proved in this
+record, §3.2), and Corollaries 5.12 (the
 `B'_k` part), 5.13 and 5.14 and the results of Section 5.7 are derived from these lower bounds.
 Corollary 5.8(b) uses Theorem 1.1 of [F] for the groups `(ℤ/3)^k`, and the `B_k` part of Corollary
 5.12 uses Theorem 1.2 of [F] for the same groups. Sections 3.9, 3.10 and 7 use no result of [E] or
 [F], and their statements take no hypothesis. The upper bounds of Section 5 use Theorem 5.1 and
-Lemma 6.1 of [F], which [F] proves without [E]; the paper states these upper bounds as
+Lemma 6.1 of [F] (which follows from Theorem 5.1, §3.2); [F] proves both without [E], and the paper states these upper bounds as
 unconditional. The formalization does not state Hypothesis F, and does not derive any of these
 results from it. It takes their specializations below as hypotheses, and each of them is implied by
 the cited result. This applies equally to Theorem 5.1 and Lemma 6.1 of [F]: they enter as the named
@@ -567,7 +635,9 @@ def ListPricesHyp : Prop :=
 feedback system with at most `s` states (§4, §7) and `d ≥ 1`, then `I_d ⊗ M` lies in the Zariski
 closure of the sums of a matrix of rank at most `s` and a matrix with at most `d 2^{d−1}` nonzero
 entries in every row. It is stated over an algebraically closed field, as [F, §3] works over the
-algebraic closure of the coefficient field.
+algebraic closure of the coefficient field. It is **proved**, as `F82.BB_F_L33_holds`
+(`EpRigidity/F82/L33.lean`), from `F82.time_expansion`, which proves [F, Lemma 3.3] over every
+infinite field; the statements that took it are also stated without it (`*_noL33`, §1).
 ```lean
 def BB_F_L33 : Prop :=
   ∀ (k : Type) [Field k] [IsAlgClosed k] (s : ℕ) (ι : Type) [Fintype ι] [DecidableEq ι]
@@ -632,7 +702,9 @@ with one forward block, `s = 0` and zero system part `M = 0`.
 **`BB_F6`: [F, Lemma 6.1]** ("Tensor powers of a shear"). For each `β > 1/2`, `Z_j = Z₁^{⊗j}` has
 a binary linear circuit of size `O_β(2^j (1+j)^β)` over every field, with a constant independent of
 the field. It is used by Theorem 5.9(a), Corollaries 5.10(a) and 5.11, Proposition 5.15 and the
-additional statements `II_7` and `II_12_cost`.
+additional statements `II_7` and `II_12_cost`. It follows from `BB_F7_two` and `BB_F7_three`
+(`F82.BB_F6_of_F7`, `EpRigidity/F82/F6.lean`), and these statements are also stated with `BB_F7_two`,
+`BB_F7_three` in its place (`*_F7`, §1).
 
 **`BB_F7_two`: [F, Theorem 5.1] for `ℓ = 2`, in the form used.** For every `α > 1/2`, `H_k` has
 binary linear circuits of size `O_α(2^k (1+k)^α)` over every commutative ring in which `2` is a
@@ -649,15 +721,19 @@ orders, are proved in the development from the hypotheses above. They are not hy
   linear circuit for `H_m` over a field with `2 ≠ 0` has at least `c · 2^m · √m` gates, for an
   absolute `c > 0`. It is used only by `II_5_char_ne_2` (§25).
 
-### 3.4 A result of the paper taken as a premise (`EpRigidity/HypothesesV5.lean`)
+### 3.4 A result of the paper, formerly a premise, now proved (`EpRigidity/HypothesesV5.lean`, `EpRigidity/K2Dense/`)
 
 **`unb_lem_K2dense`: the conclusion of Lemma 5.18 (density).** Lemma 5.18 of Section 5.7 is a result
-of the paper itself, not of a cited preprint. The paper proves it with linear algebraic groups:
-closures of subgroups of `GL_q`, connected subgroups and identity components, Lie algebras of closed
-subgroups and the equality of the dimension of an algebraic group with that of its Lie algebra, and
-weight decompositions for representations of tori. This theory is not available in Mathlib, and the
-lemma is not formalized. Its conclusion is stated as a `Prop` and taken as an explicit premise of
-Theorem 5.21, Corollary 5.22 and the remark on monomial factors after it: for an algebraically closed
+of the paper itself, not of a cited preprint. The paper proves it with linear algebraic groups. Its
+conclusion is stated as a `Prop`, which is an explicit premise of Theorem 5.21, Corollary 5.22 and the
+remark on monomial factors after it (`unb_thm_K2`, `unb_cor_K2mixed`, `unb_rem_K2monomial`), and it is
+**proved** as `unb_lem_K2dense_holds` (`EpRigidity/K2Dense/Dense.lean`). The formal proof avoids linear
+algebraic groups: a Jacobian criterion for polynomial maps (`K2Dense/Jacobian.lean`: if the Jacobian
+of a polynomial map has full rank at one point, no nonzero polynomial vanishes on the image of the
+torus) and a first-order form of the dimension count, done at the point `t = 1` of the
+parametrization `t ↦ diag(t₀)N₀A diag(t₁)N₁A ⋯ A diag(t_r)N_r` with suitable monomial `N_i`
+(`ProductJacobian.lean`, `Monomial.lean`, `Weights.lean`, `Tangent.lean`). So the three statements also
+hold without the premise (`unb_*_F`, and with `BB_F_L33` also removed, `unb_*_LP`; §1). For an algebraically closed
 `𝕜`, `q ≥ 2` and a nonmonomial `A ∈ GL_q(𝕜)`, the Zariski closure of the words `P₀AP₁A⋯AP_r` with
 monomial `P_i` (`monoWords A r`, §4) is all of `𝕜^{q×q}` for every `r ≥ q² − q`.
 ```lean
@@ -666,9 +742,9 @@ def unb_lem_K2dense : Prop :=
     2 ≤ q → A.det ≠ 0 → ¬ IsMonomialMat A → ∀ r : ℕ, q ^ 2 - q ≤ r →
       matZariskiClosure (monoWords A r) = Set.univ
 ```
-The paper's dimension estimate `dim 𝒳_{r+1} ≥ min(dim 𝒳_r + 1, q²)`, from which this conclusion
-follows, and the remark that transvections attain the bound `q² − q` are not formalized. Lemmas 5.17
-and 5.19 and Proposition 5.20 do not use the premise.
+The paper's dimension estimate `dim 𝒳_{r+1} ≥ min(dim 𝒳_r + 1, q²)`, from which the paper derives
+this conclusion, and the remark that transvections attain the bound `q² − q` are not formalized.
+Lemmas 5.17 and 5.19 and Proposition 5.20 do not use the premise.
 
 ### 3.5 Section 5.8 (`EpRigidity/HypothesesV6.lean`, `EpRigidity/Defs/C11Notions.lean`)
 
@@ -724,7 +800,7 @@ The named hypotheses, each implied by the result it stands for:
   assume `δ < 1`"), and the passage from `3`-SAT to width-three formulas with `V` variables and at
   most `5V` clauses (`L.sat α → L.sparseSat α` for `0 < α < 1`).
 
-### 3.6 A second result of the paper taken as a premise (`EpRigidity/HypothesesV6.lean`)
+### 3.6 A result of the paper taken as a premise (`EpRigidity/HypothesesV6.lean`)
 
 **`unb_lem_noports`: Lemma 5.27.** Lemma 5.27 of Section 5.8 is a result of the paper itself: if
 characteristic zero admits no ports, the conclusions of Lemma 5.25 hold. The paper proves it by
@@ -752,8 +828,12 @@ algorithms, lengths of descriptions of circuit-CSPs and step counts are data (`C
 `WPData`, §4), constrained only by the hypotheses below, and the statements hold for all such data.
 Pieces ([Ant26, Definition 7]) are an opaque predicate `Pieces`. The named hypotheses:
 * `wp_hyp_ant26_B Pieces x₀`: [Ant26, Theorem B], with the choice of `x₀`: there are pieces with
-  parameters `(1/√2, c_B)`, and `x₀ ≥ 18` with `2^{x₀} ≥ c_B + 5`. In the proofs only `x₀ ≥ 18` is
-  used.
+  parameters `(1/√2, c_B)`, and `x₀ ≥ 18` with `2^{x₀} ≥ c_B + 5`. This hypothesis is nearly
+  vacuous. The predicate `Pieces` occurs in no other definition, and the statements quantify over
+  it, so the hypothesis holds for the predicate that is always true (with `c_B = 0`) and every
+  `x₀ ≥ 18`. In the formal statements it amounts to the numerical premise `x₀ ≥ 18`. The content
+  of [Ant26, Theorem B] enters only through `wp_hyp_ant26_Ab`, which is stated for the pieces of
+  Theorem B (`ρ = 1/√2`, with the constant `C₀`).
 * `wp_hyp_ant26_Ab x₀ M C₀`: [Ant26, Theorem A(b)]: the clique algorithm of level `ℓ`, on tables
   with `|W_w| < 2^B`, uses at most `2^{e_ℓ K_ℓ² λ}(K_ℓ(λ + B))^{C₀K_ℓ²}` operations.
 * `wp_hyp_ant26_lemma8 x₀ M C₁`: [Ant26, Lemma 8], case (i), with the clique algorithm of
@@ -1715,9 +1795,14 @@ sketched in Remark 3.43 is proved inside the proof of `Mo_rem_parity`.
 | `matZariskiClosure (CsSet K s ι ι)` | the closure of `𝒞_s(h)` | the Zariski closure over `K` (§4) |
 | `IsCoreBlockSum B` | a block sum of `2 × 2` cores and `1 × 1` blocks (Proposition 5.20) | §4 |
 | `cK2block q` | `c = (2^{−100} · 0.72/1600) · √(2/q)` of Proposition 5.20 | |
-| `unb_lem_K2dense` | the conclusion of Lemma 5.18 | a premise (§3) |
+| `unb_lem_K2dense` | the conclusion of Lemma 5.18 | a premise of the three statements below, proved as `unb_lem_K2dense_holds` (§3.4) |
 
 ### Statements
+
+In this record Theorem 5.21, Corollary 5.22 and the remark on monomial factors also have the forms
+`unb_*_F` (without `unb_lem_K2dense`), `unb_*_noL33` (without `BB_F_L33`) and `unb_*_LP` (without
+both, so with `ListPricesHyp` alone), listed in §1; their texts are those below with the premises
+deleted.
 
 * `unb_lem_K2prod` (Lemma 5.17, products). Over every field `K`: (a) if `X` lies in the closure of
   `C_s(h)` and `P, Q` are invertible monomial matrices, then `PXQ` lies in it; (b) if `X₁` and `X₂`
@@ -3046,7 +3131,9 @@ Section 8.5 (the limits of the method).
   unconditional, take the results of [F] that they use as named hypotheses: `BB_F6`
   ([F, Lemma 6.1]), and `BB_F7_two` and `BB_F7_three` ([F, Theorem 5.1]). In Theorem 5.9 each case
   takes only the hypothesis that its proof uses, and one constant serves all cases and all four
-  matrices.
+  matrices. In this record `BB_F_L33` is proved and `BB_F6` follows from `BB_F7_two` and
+  `BB_F7_three`: the lower bounds are also stated without `BB_F_L33` (`*_noL33`, `unb_*_LP`), and the
+  upper bounds that took `BB_F6` with `BB_F7_two`, `BB_F7_three` in its place (`*_F7`), §1.
 * **Lemma 5.3** is stated for every family of spectral points that satisfies `RectPrices` and
   `PlacementPrices`, not only for the family of [F]. The constant `N₀` depends on neither the field
   nor the family.
@@ -3058,7 +3145,7 @@ Section 8.5 (the limits of the method).
   operation counts (§5). The word-RAM model, the sieve and the uniformity of the circuits are not
   formalized. The gate count uses [F, Lemma 6.1] for the transforms over `𝔽₂` and over `𝔽_p` (both
   are fields), which gives the same counts; the paper's route through Theorem 5.9(c) matters only for
-  the uniformity.
+  the uniformity; `V3_sc2_F7` uses [F, Theorem 5.1] instead.
 * **Proposition 5.16** is formalized as a full operation count (`unb_prop_sc_ops`, §9): over every
   commutative ring in which `30` is a unit, an arithmetic circuit with `C · 2^n (1 + n)^{3/2+ε}` gates
   computes all values of `f ∗ g` formally, with `C` independent of the ring. It takes `BB_F7_two`,
@@ -3066,8 +3153,10 @@ Section 8.5 (the limits of the method).
   multiplication, so the algorithm of Cantor and Kaltofen cited in the paper's proof is not needed.
   The uniformity of the circuits is not formalized. The earlier partial statement `V3_sc` keeps the
   cost of polynomial multiplication as an explicit premise, `pm(j) ≤ C' j^{1+ε}`.
-* **Lemmas 5.1 and 5.2** are [F, Lemma 3.2] and [F, Lemma 3.3]. They are not statements of the
-  development; they enter as the hypotheses `BB_F_L32` (inside `ListPricesHyp`) and `BB_F_L33`.
+* **Lemmas 5.1 and 5.2** are [F, Lemma 3.2] and [F, Lemma 3.3]. Lemma 5.1 is not a statement of the
+  development; it enters as the hypothesis `BB_F_L32` (inside `ListPricesHyp`). Lemma 5.2 is the
+  `Prop` `BB_F_L33`, a premise of statements of the previous record; it is proved, as
+  `F82.BB_F_L33_holds`, from `F82.time_expansion` (§1, §3.2).
 * **Corollaries 5.12 and 5.13** are stated together (`unb_cor_rig`), with shared existential
   constants chosen before the hypotheses, since Corollary 5.13 uses the constant `β₁` of Corollary
   5.12 and the constant `β₀` of Theorem 5.4; `β₀` is existential, as the constants of Theorem 5.4 are.
@@ -3083,9 +3172,11 @@ Section 8.5 (the limits of the method).
   circuits, and "computes formally" is equality in the polynomial ring. The argument of Baur and
   Strassen is proved in the development, in the bilinear case that is used; it is not a hypothesis.
 * **Section 5.7.**
-  * Lemma 5.18 (density) is not formalized. Its conclusion is the premise `unb_lem_K2dense` (§3) of
-    Theorem 5.21, Corollary 5.22 and the remark on monomial factors; it is a result of the paper
-    itself, which the paper proves with linear algebraic groups.
+  * The conclusion of Lemma 5.18 (density) is the `Prop` `unb_lem_K2dense`, a premise of
+    `unb_thm_K2`, `unb_cor_K2mixed` and `unb_rem_K2monomial`; it is proved, as
+    `unb_lem_K2dense_holds`, by an argument without linear algebraic groups (§3.4), and the three
+    statements are also stated without it (`unb_*_F`, `unb_*_LP`, §1). The paper proves Lemma 5.18
+    with linear algebraic groups; its dimension estimate is not formalized (below).
   * The statements hold over every field `K`, with Zariski closures over `K`; the paper's statements
     over `K̄` imply them, and for `K = K̄` they coincide (§4).
   * Lemma 5.19 is stated for integer `m`, which is how the paper uses it (with `m = J*`). As for
@@ -3380,7 +3471,9 @@ Corollary 5.10(a)), `II_8_cost` (Theorem 5.9(b)), `II_10_identity` (Corollary 5.
 (Proposition 5.15) and `II_13_*` (Proposition 5.16). The statement `wp_ant26_Aa_bounds`
 (`EpRigidity/Statements/S8WP.lean`) is a bound from the cited preprint [Ant26], which the paper
 assumes in Section 8; it is used for the display after the quoted Theorem B (`wp_eq_levels`) and for
-Theorem 8.1.
+Theorem 8.1. The additional statements `II_7_F7` and `II_12_cost_F7` (`EpRigidity/F82/NoF6.lean`) are
+`II_7` and `II_12_cost` with `BB_F7_two`, `BB_F7_three` in place of `BB_F6` (§1). With them there are
+18 additional statements.
 
 | statement | content |
 |---|---|
@@ -3399,7 +3492,7 @@ Theorem 8.1.
 ## 26. Axioms
 
 In a file importing `EpRigidity.All`, `#print axioms` gives exactly
-`[propext, Classical.choice, Quot.sound]` for each of the 189 theorems listed in §1 (for
+`[propext, Classical.choice, Quot.sound]` for each of the 213 theorems listed in §1 (for
 Theorem 7.59 these are `DT.V3_DT_holds`, `DT.V3_DT_asymp_holds` and `nc_thm_DT82_holds`; theorems
 inside a namespace are named as in §1). None depends on `sorryAx` or `Lean.ofReduceBool`. The same
 holds for the reductions `I_8_general_of`, `I_9_general_of`, `I_10_of`, `I_14_of_I_9`,
@@ -3407,7 +3500,12 @@ holds for the reductions `I_8_general_of`, `I_9_general_of`, `I_10_of`, `I_14_of
 `act205_holds` and for `nc_rd_move_b` (part (b) of `nc_rd_move`); `nc_lem_flat_of_act` uses no other
 axioms, since `nc_lem_flat_holds` is `nc_lem_flat_of_act act205_holds`. It also holds for the
 auxiliary theorems `INT_L82_of_noports`, `not_admitsPorts_of_weakETH` and
-`C11Circ.netshiftBound_widen` of Section 5.8, none of which is used by a statement. The named
-hypotheses of §3, including `BB_F_T12_Z3`, and the premises `unb_lem_K2dense` (§3.4) and
+`C11Circ.netshiftBound_widen` of Section 5.8, none of which is used by a statement, and for
+`F82.time_expansion` and `F82.BB_F6_of_F7`. The file `AxiomsCheck/AllAxioms.lean` (not part of the
+library) checks this for every theorem whose name ends in `_holds`, and checks that no theorem
+declared in a module of the package depends on an axiom other than these three and that the package
+declares no axiom. The named hypotheses of §3, including `BB_F_T12_Z3`, and the premise
 `unb_lem_noports` (§3.6) are `Prop`-valued definitions without proofs; they are not axioms and occur
-only as premises of statements.
+only as premises of statements. The premise `unb_lem_K2dense` (§3.4) and the hypothesis `BB_F_L33`
+(§3.2) are `Prop`-valued definitions too, but they are proved (`unb_lem_K2dense_holds`,
+`F82.BB_F_L33_holds`).

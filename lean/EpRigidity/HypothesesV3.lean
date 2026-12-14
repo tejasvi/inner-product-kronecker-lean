@@ -14,7 +14,8 @@ states. None of them is used as an axiom: statements take them as explicit premi
 * `ListPricesHyp`: over every algebraically closed field there is a family satisfying
   `RectPrices` (F Theorem 2.1 (1)–(2) at the corners of the rectangle, F Theorem 2.2 (upper
   bound), F Proposition 2.4), `PlacementPrices` and `BB_F_L32`.
-* `BB_F_L33`: F Lemma 3.3 (time expansion). It is purely algebraic.
+* `BB_F_L33`: F Lemma 3.3 (time expansion). It is purely algebraic. It is proved, as
+  `F82.BB_F_L33_holds` (`EpRigidity.F82.L33`).
 * `BB_F7_three`: F Theorem 5.1 for the prime `ℓ = 3`.
 * `BB_F4_lower_Z3`: the lower bound of F Theorem 1.1 for the groups `G_j = (ℤ/3)^k`.
 -/
@@ -95,7 +96,8 @@ def ListPricesHyp : Prop :=
 /-- **F Lemma 3.3 (time expansion)**, over an algebraically closed field (F §3 works over the
 algebraic closure of the coefficient field): let `M ∈ C_s(h)` be the transfer of a binary linear
 system and let `d ≥ 1`. Then `I_d ⊗ M` belongs to the closure of sums of a matrix of rank at most
-`s` and a matrix with at most `d 2^{d−1}` nonzero entries per row. -/
+`s` and a matrix with at most `d 2^{d−1}` nonzero entries per row. Proved: `F82.BB_F_L33_holds`
+(`EpRigidity.F82.L33`). -/
 def BB_F_L33 : Prop :=
   ∀ (k : Type) [Field k] [IsAlgClosed k] (s : ℕ) (ι : Type) [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι k), M ∈ CsSet k s ι ι → ∀ d : ℕ, 1 ≤ d →

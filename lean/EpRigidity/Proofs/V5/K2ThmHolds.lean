@@ -6,8 +6,10 @@ import EpRigidity.Proofs.V5.K2BlockMain
 # Kronecker powers of every size: Theorem 5.21, Corollary 5.22 and the remark on monomial factors
 
 With Lemma 5.17 (products) and Proposition 5.20 (block sums of `2 × 2` cores) proved, Theorem 5.21,
-Corollary 5.22 and the remark on monomial factors hold. Hypothesis F and Lemma 5.18 (density) remain
-explicit premises of these statements.
+Corollary 5.22 and the remark on monomial factors hold. Hypothesis F and Lemma 5.18 (density) are
+explicit premises of these statements. Lemma 5.18 is proved in `EpRigidity.K2Dense.Dense`, and the
+statements without it are proved in `EpRigidity.K2Dense.Holds` (`*_F_holds`) and, also without
+`BB_F_L33`, in `EpRigidity.Combined.K2` (`*_LP_holds`).
 -/
 
 namespace EpRigidity
