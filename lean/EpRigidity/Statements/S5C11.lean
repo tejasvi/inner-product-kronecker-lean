@@ -17,8 +17,10 @@ transforms*.
   comparison (Lemma 5.23, `INT_S71_price 𝒳`) and Lemma 5.27 (`unb_lem_noports 𝒳`). The intended
   instance is the class of INT §7.1, for which these premises are Lemma 5.23 and Lemma 5.27.
 * Lemma 5.27 is a lemma of this paper, proved there by inspecting the proof of INT Lemma 8.2 and the
-  statement of the logarithmic obstruction it invokes (HC Theorem 4.2); that argument is not
-  formalized, and the lemma is the premise `unb_lem_noports` of `EpRigidity.HypothesesV6`.
+  statement of the logarithmic obstruction it invokes (HC Theorem 4.2). It is the premise
+  `unb_lem_noports` of `EpRigidity.HypothesesV6`, proved from named hypotheses as
+  `unb_lem_noports_holds` (`EpRigidity.Proofs.NoPortsLemma`); the statements without the premise
+  are in `EpRigidity.Proofs.NoPortsFree`.
   Remark 5.30 uses only the price comparison. Corollary 5.36 (Weak ETH) does not use Lemma 5.27: it
   takes Lemma 5.25 (`INT_L82 𝒳 L`, which assumes Weak ETH) and the price comparison.
 * Statements that assume Weak ETH, or use algorithms, quantify over an algorithmic layer

@@ -13,7 +13,8 @@ Wiley–Teubner, 1987.
 Every result imported from a preprint or from the literature is a named `Prop`, and so are two steps
 of the paper at the level of algorithms; statements take them as explicit premises, and the
 development introduces no axioms. One premise is not imported: Lemma 5.27, a lemma of this paper
-whose proof is not formalized (`unb_lem_noports`, in its own section below). The notions
+(`unb_lem_noports`, in its own section below), proved from four named hypotheses as
+`unb_lem_noports_holds` in `EpRigidity.Proofs.NoPortsLemma`. The notions
 `AdmitsPorts` (ports), `WeakETH` (variable-count Weak ETH) and `PlaceConcl` (the conclusions of
 Lemma 5.25) are definitions, in `EpRigidity.Defs.C11Notions`.
 
@@ -106,9 +107,13 @@ The paper proves it by inspecting the proof of [INT, Lemma 8.2] and the statemen
 Theorem 4.2]: the proof of INT Lemma 8.2 uses its hypothesis only to know that the members of `𝒳`
 form a class of Hadamard spaces without ports, to which the logarithmic obstruction of HC
 Theorem 4.2 applies, and the notions of ports agree (a bounded-degree family of port graphs becomes
-regular of a single degree by adding holding arcs). This argument is not formalized, and the lemma
-is not an imported result: it is an explicit premise of the statements that use it, namely
-Theorem 5.28, Corollaries 5.31 and 5.33, Remark 5.32, Corollary 5.38 and Remark 5.39. -/
+regular of a single degree by adding holding arcs). The lemma is not an imported result: it is an
+explicit premise of the statements that use it, namely Theorem 5.28, Corollaries 5.31 and 5.33,
+Remark 5.32, Corollary 5.38 and Remark 5.39. It is proved, following the proof of INT Lemma 8.2,
+from the named hypotheses `MetricClass`, `ScaleClosed`, `HC_T42` (HC Theorem 4.2) and
+`ExpanderFamily` of `EpRigidity.Proofs.NoPorts` (`unb_lem_noports_holds`), and the statements that
+use it are also stated with these hypotheses in place of the premise
+(`EpRigidity.Proofs.NoPortsFree`). -/
 def unb_lem_noports (𝒳 : Set PricedSpace) : Prop := ¬ AdmitsPorts 𝒳 → PlaceConcl 𝒳
 
 /-! ## Results of DFT, classical circuits, and the inverse-rate theorem -/

@@ -428,5 +428,12 @@ import EpRigidity.Proofs.V6.WPTest
 import EpRigidity.K2Dense.All
 import EpRigidity.F82.All
 import EpRigidity.Combined.K2
+import EpRigidity.ENP.All
+import EpRigidity.BSV.All
+import EpRigidity.Conn.Bridge
+import EpRigidity.Conn.BridgeStd
+import EpRigidity.Proofs.NoPorts
+import EpRigidity.Proofs.NoPortsLemma
+import EpRigidity.Proofs.NoPortsFree
 /-! Aggregate of all proof modules.  Building this file checks the whole development, and
 `#print axioms` for every `*_holds` theorem can be run in a file that imports it. -/

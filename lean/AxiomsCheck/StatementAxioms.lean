@@ -218,5 +218,13 @@ open EpRigidity
 #print axioms V3_sc2_F7_holds
 #print axioms II_7_F7_holds
 #print axioms II_12_cost_F7_holds
+#print axioms ENP.enp_thm_holds
+#print axioms unb_lem_noports_holds
+#print axioms unb_thm_netshift_F_holds
+#print axioms unb_cor_shift_F_holds
+#print axioms unb_rem_fanin_F_holds
+#print axioms unb_cor_mult_F_holds
+#print axioms unb_thm_shiftdich_F_holds
+#print axioms unb_rem_shiftdich_F_holds
 #print axioms F82.time_expansion
 #print axioms F82.BB_F6_of_F7
