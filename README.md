@@ -4,53 +4,61 @@ This is the Lean 4 formalization that accompanies the paper
 
 > Tejasvi Singh Tomar, *Lower bounds for inner product and Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth*, 2026. https://doi.org/10.5281/zenodo.24753928
 
-Result numbers are those of the version of the paper that becomes arXiv:2612.00720v7, which uses the planar case of Theorem 1.2 of
-[1] as a theorem, where the earlier versions stated it as Hypothesis F, and adds Subsection 6.6 and Section 7, which are not
-formalized. The documentation strings of the Lean files cite results by their numbers in arXiv:2612.00720v6; `FORMALIZATION.md`
-gives the corresponding numbers: Sections 6.6, 6.7, 7, 8 and 9 of arXiv:2612.00720v6 are Sections 6.7, 6.8, 8, 9 and 10 of the
-present version, with the same numbers after the section number, and Theorem 6.14 there is Theorem 6.17 here.
+Result numbers are those of the version of the paper with Zenodo DOI 10.5281/zenodo.25552481, which becomes arXiv:2612.00720v7. That version uses the planar case of Theorem 1.2 of [1] as a theorem, where the earlier
+versions stated it as Hypothesis F, and adds Subsections 3.11 and 6.6 and Section 7. The documentation strings of the Lean files
+of the earlier versions of this record cite results by their numbers in arXiv:2612.00720v6; `FORMALIZATION.md` gives the
+corresponding numbers: Sections 6.6, 6.7, 7, 8 and 9 of arXiv:2612.00720v6 are Sections 6.7, 6.8, 8, 9 and 10 of the present
+version, with the same numbers after the section number, and Theorem 6.14 there is Theorem 6.17 here. The documentation strings
+of the Lean files added in version 8 cite the present numbers.
 
-Version 7 of the Zenodo record and tag `v7` of the GitHub repository add Lean files. They formalize Theorem 6.17 of the paper
-(an exponential lower bound for a language in E^NP against SUM∘ETHR and exact SUM∘THR circuits) relative to named premises: the
-statement is `ENP.enp_thm`, proved as `ENP.enp_thm_holds` in the modules `EpRigidity/ENP/`, and its premises `enp_hyp_bsv`,
-`enp_hyp_input`, `enp_hyp_sumprod`, `enp_hyp_check` and `enp_hyp_hierarchy` state the reduction of Theorem B.1 applied to the
-machine of Lemma B.5, a bound on the input lengths, an algorithm of Williams (CCC 2018) for sums of products of threshold
-functions, the deterministic check of Section 6.8 with its step bound, and the hierarchy step; that the language lies in E^NP is
-not formalized. They formalize Appendix B in the modules `EpRigidity/BSV/`: Theorem B.1, for its correctness, its projection
-structure and the bound on ℓ₂, Lemmas B.2, B.3 and B.4, and circuits of polynomial size for the predicates TIME and MEMᵢ;
-Lemma B.5 and the efficiency half of Theorem B.1 are not formalized. In `EpRigidity/Conn/`, the premise `enp_hyp_bsv` is derived
-from the conclusion of Lemma B.5 (`hyp_verifier`) and the formulas of Theorem B.1 (`hyp_formula`), and `enp_thm_of_verifier` is
-Theorem 6.17 with these two premises in place of `enp_hyp_bsv`. They prove Lemma 5.27 of the paper, the premise `unb_lem_noports`
-of version 6, as `unb_lem_noports_holds`, following the proof of [3, Lemma 8.2], from four named hypotheses: `HC_T42`, which is
-[4, Theorem 4.2]; `ExpanderFamily`, the expanders used in the proof of [3, Lemma 8.2]; and `MetricClass` and `ScaleClosed`,
-properties of the class of placement spaces of [3, Section 7.1]. The eight new formal statements are `ENP.enp_thm`,
-`unb_lem_noports` and the six statements `unb_thm_netshift_F`, `unb_cor_shift_F`, `unb_rem_fanin_F`, `unb_cor_mult_F`,
-`unb_thm_shiftdich_F` and `unb_rem_shiftdich_F` of Section 5.8, which take these four hypotheses in place of `unb_lem_noports`.
-The 213 statements of version 6 are unchanged; of its modules, only `EpRigidity/All.lean`, which now also imports the new
-modules, and the documentation strings of `EpRigidity/HypothesesV6.lean` and `EpRigidity/Statements/S5C11.lean`, which now say
-that Lemma 5.27 is proved, changed. In `AxiomsCheck/`, `ENPAxioms.lean` and `BSVAxioms.lean` print the axioms of the new
-theorems of Section 6.8 and Appendix B, and `StatementAxioms.lean` prints those of the eight new statements. The section "Changes
-in this record" of `FORMALIZATION.md` lists all changes. `FORMALIZATION.md` also reports, from reading as text the Lean libraries
-of OpenAI and Anthropic (the GitHub repositories openai/math and anthropics/formal-math, at fixed commits), which named
-hypotheses follow from theorems of those libraries, and that the planar case of [1, Theorem 1.2] is a theorem of the OpenAI
-library without premises; that development was not checked: the libraries were read as text only, and nothing in them was
-built or run.
+Version 8 of the Zenodo record and tag `v8` of the GitHub repository add Lean files. In the modules `EpRigidity/MAcc/` and
+`EpRigidity/MoCyc/` they formalize, with no named input, Remark 3.4 of the paper (Theorems 3.3 and 3.40 for accepting sets that
+are products under the Chinese remainder theorem and for their complements, the accepting sets {b} and ℤ_m ∖ {b}, the
+repetition argument and the bounds of parts (a)–(c)), the sentence after Theorem 3.40 on these accepting sets, Proposition 7.3
+with accepting set {0}, and Subsection 3.11 (Theorem 3.44 and Lemma 3.45, on cyclic accepting sets of MOD₆ ∘ MOD₃ circuits).
+They formalize the consequence C_K(A^{⊗k}) = q^k k^{1/2±o(1)} of Theorem 5.21 and Corollary 5.11 (`EpRigidity/KronRate/`),
+and in `EpRigidity/OVExt/` they formalize Proposition 6.1, Lemmas 6.5–6.7 and 6.11 and "Bounded weights" of Section 6.7,
+together with Theorems 6.8, 6.10 and 6.12, Remark 6.9 and Corollary 6.13 with the paper's bounds and constants, for prime
+powers and for CC⁰[p] ∘ THR circuits. They formalize Subsection 6.6 (Theorem 6.14, Corollary 6.15 and parts of Remark 6.16,
+`EpRigidity/MDisj/`) from named premises that state results of Williams [9]: `WilliamsDisjSpr`, the input that the proof of
+Theorem 6.14 cites, and the smaller `WilliamsPriceBound`, from which the development proves `WilliamsDisjSpr`. They formalize
+Section 7 (`EpRigidity/F82/R1/`, namespace `EpRigidity.R1`) from named inputs that state results of Williams [8]: Theorem 7.1
+(`R1.thm71`), from the named inputs `W_thm1_Zr`, `W_lem51` and `W_lem61 c₀`; Corollary 7.2 (`R1.cor72`), from the named inputs
+`W_thm1_Zr`, `W_lem51` and `W_lem61 (c₀ + 1)`; Proposition 7.3 (`R1.prop73`, `R1.prop73_dvd`) and Remark 7.4 (`R1.rem74_zero`,
+`R1.rem74_compl`, `R1.rem74_fR`, `R1.rem74_fR_computes`), with no named input; Theorem 7.5 (`R1.thm75`), from the named inputs
+`W_thm1_ZN`, `W_lem51` and `W_lem61 (c₀ + 1)`; and Remark 7.6 (`R1.rem76_zero`, from the named inputs `W_thm1_Zr`, `W_lem51`
+and `W_lem61 (c₀ + 1)`, and `R1.rem76_compl`, from the named inputs `W_thm1_ZN`, `W_lem51` and `W_lem61 (c₀ + 1)`). Here
+`W_thm1_Zr` and `W_thm1_ZN` are [8, Theorem 1] for the groups ℤ_r^h with r prime and ℤ_n^h with n ≥ 2, `W_lem51` and `W_lem61`
+are [8, Lemmas 5.1 and 6.1], and c₀ is the exponent of the literal bound of the bottom gates. The 72 new formal statements are
+listed in `STATEMENTS.md`; the eleven of Section 7 are theorems. The 221 statements of version 7 are unchanged; of its modules,
+only `EpRigidity/All.lean`, which now also imports the 76 new modules, changed. In `AxiomsCheck/`, `StatementAxioms.lean` also
+prints the axioms of the 72 new statements, and `MAccAxioms.lean`, `MoCycAxioms.lean`, `KronRateAxioms.lean`, `OVExtAxioms.lean`,
+`MDisjAxioms.lean`, `MDisjCorAxioms.lean`, `MDisjPriceAxioms.lean` and `MDisjRemAxioms.lean`, with `F82Check/AxR1.lean`, print
+those of theorems of the new modules. The section "Changes in this record" of `FORMALIZATION.md` lists all changes.
+`FORMALIZATION.md` also reports, from reading as text the Lean libraries of OpenAI and Anthropic (the GitHub repositories
+openai/math and anthropics/formal-math, at fixed commits), which named premises follow from theorems of those libraries, and
+that the planar case of [1, Theorem 1.2] is a theorem of the OpenAI library without premises; that development was not checked:
+the libraries were read as text only, and nothing in them was built or run. The named premises added in version 8 were not
+part of that reading.
+Version 7, https://doi.org/10.5281/zenodo.25382083, and tag `v7` hold the record that the ancillary files of that version contain, with 221 formal statements; they
+formalize Theorem 6.17 relative to named premises and Appendix B, and prove Lemma 5.27 from four named premises.
 Version 6, https://doi.org/10.5281/zenodo.25180965, and tag `v6` accompany arXiv:2612.00720v6, with 213 formal statements.
 Version 5, https://doi.org/10.5281/zenodo.25090401, changed only the documentation of version 4,
 https://doi.org/10.5281/zenodo.24873156, which, like tag `v4`, accompanies arXiv:2612.00720v5.
 Version 3 of the Zenodo record, https://doi.org/10.5281/zenodo.24865502, and tag `v3` hold the formalization for
 arXiv:2612.00720v4, with 166 formal statements.
 
-The development contains 221 formal statements, all proved; some of them take named hypotheses, explicit premises
-that state results the development does not prove (see the section Assumptions below). Some statements take as premises results
+The development contains 293 formal statements, all proved; some of them take named premises, explicit premises
+that state results the development does not prove (see the section Assumptions below); in Section 7, where the statements are theorems, they are premises of the theorems, called named inputs. Some statements take as premises results
 that the development proves in other statements: the density assertion of Lemma 5.18 and Lemma 5.2, both proved since version 6,
-and Lemma 5.27, proved in version 7 from four named hypotheses; `FORMALIZATION.md` names the statements without these premises.
-Eighteen of the 221 are additional statements, not results of the paper. The others cover Lemma 2.3, Theorem M (Theorem 3.3 of
-the paper) and Corollary 3.6, every numbered result of Sections 3.9, 3.10, 5, 8 and 9 of the paper except those listed in
-`FORMALIZATION.md`, and the results of Sections 4 and 6 listed there, among them Theorem 6.17. For every theorem, `#print axioms`
-reports only `propext`, `Classical.choice` and `Quot.sound`, and the development contains no `sorry` and no `native_decide`.
+and Lemma 5.27, proved in version 7 from four named premises; `FORMALIZATION.md` names the statements without these premises.
+Eighteen of the 293 are additional statements, not results of the paper. The others cover Lemma 2.3, Theorem M (Theorem 3.3 of
+the paper), Corollary 3.6 and most of Remark 3.4, every numbered result of Sections 3.9, 3.10, 3.11, 5, 6.1–6.6, 7, 8 and 9 of
+the paper except those listed in `FORMALIZATION.md`, and the results of Sections 4, 6.7 and 6.8 listed there, among them Theorem
+6.17. For every theorem, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`, and the
+development contains no `sorry` and no `native_decide`.
 `FORMALIZATION.md` describes the formalization in detail: the key from the results of the paper to the Lean statements, the named
-hypotheses and their sources, the differences between the paper and the Lean statements, and what is not formalized.
+premises and their sources, the differences between the paper and the Lean statements, and what is not formalized.
 
 One of the formalized results is Theorem M (Theorem 3.3 of the paper): inner product modulo q, which on two k-bit
 strings x and y tests whether Σᵢ xᵢyᵢ is divisible by q, needs exponentially many gates in depth-two circuits with a
@@ -72,11 +80,11 @@ arbitrary integer multiplicities and accepting set {0} or its complement.
 
 ## Assumptions
 
-Theorem M, Corollary 3.6 and the results of Sections 3.9, 3.10 and 8 use no hypothesis. The lower bounds of Sections 4 to 7 of
-the paper, except the bounded-coefficient bound of Remark 5.6, the lower bounds of Section 5.8 and Theorem 6.17, use the planar
-case of Theorem 1.2 of the OpenAI preprint [1], which is proved in Parts II and III of [1], and they use further results of [1]
-and results of the OpenAI preprint [2]; Subsection 6.6 and Section 7, which are not formalized, also use theorems of Williams
-[8, 9] that depend on that planar case. Several upper bounds and algorithms of Section 5 use results that [2] proves without
+Theorem M, Corollary 3.6, Remark 3.4 and the results of Sections 3.9, 3.10, 3.11 and 8 use no named premise. The lower bounds of
+Sections 4 to 7 of the paper, except the bounded-coefficient bound of Remark 5.6, the lower bounds of Section 5.8, the bounds for
+gates with bounded weights in Section 6.7 and Theorem 6.17, use the planar case of Theorem 1.2 of the OpenAI preprint [1], which
+is proved in Parts II and III of [1], and they use further results of [1] and results of the OpenAI preprint [2]; Subsection 6.6
+and Section 7 also use theorems of Williams [8, 9] that depend on that planar case. Several upper bounds and algorithms of Section 5 use results that [2] proves without
 [1, Theorem 1.2]. The lower bounds of Section 5.8 do not use [1, Theorem 1.2]: they assume variable-count Weak ETH, or only that
 characteristic zero admits no ports, which Weak ETH implies, both in the sense of the OpenAI preprint [3]; they use results of [3]
 and of the OpenAI preprint [4], which rest in part on [1]. The dichotomy of Corollary 5.38, that either these lower bounds hold or
@@ -88,15 +96,17 @@ that proof uses only published work of Williams (SIAM J. Comput., 2013), of Jaha
 Ben-Sasson and Viola (ICALP 2014), whose case for multitape Turing machines with running time a power of two is proved in
 Appendix B, with algorithms of Williams (CCC 2018).
 
-The results that the development uses but does not prove enter it only as named hypotheses, explicit premises of the
+The results that the development uses but does not prove enter it only as named premises, explicit premises of the
 statements that use them, never as axioms. They are results of [2], [3], [4], [5] and [6] (except the bounds of Theorem A(a) of
-[6] that Section 9 uses, which the development proves as an additional statement); the circuits of Schönhage and Strassen;
+[6] that Section 9 uses, which the development proves as an additional statement); results of Williams [8, 9], which in Section
+7 are the named inputs `W_thm1_Zr`, `W_thm1_ZN`, `W_lem51` and `W_lem61` and in Subsection 6.6 the named premises
+`WilliamsDisjSpr` and `WilliamsPriceBound`; the circuits of Schönhage and Strassen;
 Lemma 9.6 of the paper; the length bound of Lemma 9.5(iv); and steps at the level of algorithms and machines, among them the
 conclusion of Lemma B.5 and the algorithms and the hierarchy step of Section 6.8. Lemma 5.27 of the paper, an explicit premise of
-some statements, is proved from four of these named hypotheses. The development states no result of [1], not even the planar
-case of [1, Theorem 1.2]; the named hypotheses for [2], [3] and [4] quote results of these preprints, some of which rest on [1].
-The proofs of the results taken as hypotheses, in the works they come from, are not formalized; the development derives
-[2, Lemma 6.1] from [2, Theorem 5.1] for ℓ = 2, 3, and [2, Theorem 5.1] remains a hypothesis. In Section 5.8, Weak ETH, the
+some statements, is proved from four of these named premises. The development states no result of [1], not even the planar
+case of [1, Theorem 1.2]; the named premises for [2], [3] and [4] quote results of these preprints, some of which rest on [1].
+The proofs of the results that enter as named premises, in the works they come from, are not formalized; the development derives
+[2, Lemma 6.1] from [2, Theorem 5.1] for ℓ = 2, 3, and [2, Theorem 5.1] remains a named premise. In Section 5.8, Weak ETH, the
 algorithms and membership in E^NP are opaque predicates, so Corollary 5.38(ii) and Remark 5.39 have content only for the intended
 notions. In Section 6.8, as in Section 9, running times and membership in E^NP are not formalized and the machines enter as data,
 so the formal Theorem 6.17 checks the mathematics, the counting and the cost arithmetic, and its content depends on the premises
@@ -107,16 +117,19 @@ is not formalized either.
 
 ## Contents
 
-In the Zenodo record, https://doi.org/10.5281/zenodo.25382083, the files are `FORMALIZATION.md`, this README, `LICENSE` and
-`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v7` holds the same files, with
-`lean.tar.gz` unpacked. Inside `lean/`, `STATEMENTS.md` lists every Lean statement with the result it formalizes, its
-module, its hypotheses and its axioms, and a statement `X` is proved by a theorem
-`X_holds`, possibly in a namespace. The statements are in `EpRigidity/Statements/`, except the 24 added in version 6,
+In the Zenodo record, https://doi.org/10.5281/zenodo.25551138, the files are `FORMALIZATION.md`, this README, `LICENSE` and
+`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v8` holds the same files, with
+`lean.tar.gz` unpacked. Inside `lean/`, `STATEMENTS.md` lists every Lean statement with the result it formalizes, its module, its named premises and its axioms, and a statement `X` is proved by a theorem
+`X_holds`, possibly in a namespace; the eleven statements of Section 7 are theorems. The statements are in
+`EpRigidity/Statements/`, except the 24 added in version 6,
 which are in `EpRigidity/K2Dense/Statements.lean`, `EpRigidity/F82/NoL33.lean`, `EpRigidity/F82/NoF6.lean`,
 `EpRigidity/Combined/K2.lean`, `EpRigidity/HypothesesV5.lean` (`unb_lem_K2dense`) and `EpRigidity/HypothesesV3.lean`
 (`BB_F_L33`), and the eight added in version 7: `ENP.enp_thm` is in `EpRigidity/ENP/Model.lean`, `unb_lem_noports` in
-`EpRigidity/HypothesesV6.lean`, and the six statements `unb_*_F` of Section 5.8 in `EpRigidity/Proofs/NoPortsFree.lean`.
-`unb_lem_K2dense`, `BB_F_L33` and `unb_lem_noports` were defined in those files, as premises or a named hypothesis, before
+`EpRigidity/HypothesesV6.lean`, and the six statements `unb_*_F` of Section 5.8 in `EpRigidity/Proofs/NoPortsFree.lean`;
+and the 72 added in version 8, which are in `EpRigidity/MAcc/` (Remark 3.4, the sentence after Theorem 3.40 and Proposition
+7.3), `EpRigidity/MoCyc/Statement.lean` (Theorem 3.44), `EpRigidity/KronRate/Defs.lean` (the consequence of Theorem 5.21),
+`EpRigidity/OVExt/` (Section 6), `EpRigidity/MDisj/` (Subsection 6.6) and, as theorems, `EpRigidity/F82/R1/` (Section 7).
+`unb_lem_K2dense`, `BB_F_L33` and `unb_lem_noports` were defined in those files, as premises or a named premise, before
 later versions proved them.
 
 ## Building
@@ -138,16 +151,17 @@ the file `AxiomsCheck/AllAxioms.lean`, which is not part of the library and so i
 them for every theorem whose name ends in `_holds` and checks that no theorem of the package uses an axiom other than
 `propext`, `Classical.choice` and `Quot.sound`: run it in `lean/`, after `lake build`, with
 `lake env lean AxiomsCheck/AllAxioms.lean`, and run in the same way `AxiomsCheck/StatementAxioms.lean`, which prints the
-axioms of the 221 proofs and of `F82.time_expansion` and `F82.BB_F6_of_F7`, `AxiomsCheck/ENPAxioms.lean` and
-`AxiomsCheck/BSVAxioms.lean`, which print those of the new theorems of Section 6.8 and Appendix B, and
-`AxiomsCheck/Remarks.lean`, which makes the checks by `rfl`. Lean reserves large thread stacks: under an address-space limit of 16 GiB per process, some modules fail with
-"failed to create thread", and `FORMALIZATION.md` says how to avoid this. This release was checked by compiling every
-module from source with `lean` in dependency order, with the options of the lakefile and the pinned Mathlib; `lake` itself
-was not run.
+axioms of the 293 proofs and of `F82.time_expansion` and `F82.BB_F6_of_F7`, `AxiomsCheck/ENPAxioms.lean` and
+`AxiomsCheck/BSVAxioms.lean`, which print those of the theorems of Section 6.8 and Appendix B, the check modules of version 8,
+`AxiomsCheck/MAccAxioms.lean`, `MoCycAxioms.lean`, `KronRateAxioms.lean`, `OVExtAxioms.lean`, `MDisjAxioms.lean`,
+`MDisjCorAxioms.lean`, `MDisjPriceAxioms.lean`, `MDisjRemAxioms.lean` and `F82Check/AxR1.lean`, which print those of theorems
+of the new modules, and `AxiomsCheck/Remarks.lean`, which makes the checks by `rfl`. The eleven theorems of Section 7, whose
+names do not end in `_holds`, are covered by the check of `AllAxioms.lean` that no theorem of the package uses another axiom. Lean reserves large thread stacks: under an address-space limit of 16 GiB per process, some modules fail with
+"failed to create thread", and `FORMALIZATION.md` says how to avoid this. This release was checked by compiling every module from source with `lean` in dependency order, from an empty olean directory, with the options of the lakefile and the pinned Mathlib; `lake` itself was not run. All 618 Lean files of `lean.tar.gz` compiled without error; the 76 modules added in this record print no messages, and the modules of the previous record print the same warnings as in its own build.
 
 ## References
 
-The paper cites [1] as [83], [2] as [86], [3] as [87], [4] as [82], [5] as [42], [6] as [11], [7] as [85], [8] as [124] and [9] as [125]; `FORMALIZATION.md` cites [1] as [79], [2] as [82], [3] as [83], [4] as [78], [5] as [42], [6] as [11] and [7] as [81]. The bracket numbers of `FORMALIZATION.md` are those of arXiv:2612.00720v6; the table at the beginning of `FORMALIZATION.md` maps those that moved to the numbers of the present version.
+The paper cites [1] as [86], [2] as [89], [3] as [90], [4] as [85], [5] as [45], [6] as [11], [7] as [88], [8] as [127] and [9] as [128]; `FORMALIZATION.md` cites [1] as [79], [2] as [82], [3] as [83], [4] as [78], [5] as [42], [6] as [11], [7] as [81], [8] as [127] and [9] as [128]. The bracket numbers of `FORMALIZATION.md` are those of arXiv:2612.00720v6, except [127] and [128], which that version does not cite; the table at the beginning of `FORMALIZATION.md` maps those that moved to the numbers of the present version.
 
 [1] OpenAI, *Euclidean geometry in the asymptotic spectrum of tensors*, OpenAI Math Release preprint, November 24, 2026.
 https://github.com/openai/math/blob/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf
