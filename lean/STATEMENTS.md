@@ -2,18 +2,20 @@
 
 This Lean 4 development formalizes results of the paper *Lower bounds for inner product and
 Kronecker powers: composite moduli, threshold gates, and linear circuits of every depth*. This file
-covers all 293 statements of the development: the 221 statements of the previous record, version 7,
-and the 72 statements added in this record, which formalize Remark 3.4, the paragraph after Theorem
-3.40 and Proposition 7.3 with accepting set `{0}`, Subsection 3.11, the consequence of Theorem 5.21
-and Corollary 5.11, further results of Section 6, Subsection 6.6 and Section 7 (§1, "Statements
-added in this record", and §27–§32). The eight statements added in record version 7,
+covers all 294 statements of the development: the 293 statements of the previous record, version 8,
+and the statement added in this record, `Mo_rem_2p`, which formalizes the claim of Remark 3.4 on
+`MOD_{2p} ∘ MOD_2` circuits (§1, "Statements added in this record", and §27). The 72 statements added
+in record version 8, which formalize Remark 3.4, the paragraph after Theorem 3.40 and Proposition 7.3
+with accepting set `{0}`, Subsection 3.11, the consequence of Theorem 5.21 and Corollary 5.11, further
+results of Section 6, Subsection 6.6 and Section 7, are listed in §1, "Statements added in record
+version 8", and §27–§32. The eight statements added in record version 7,
 `ENP.enp_thm` (Theorem 6.17), `unb_lem_noports` (Lemma 5.27) and six statements of Section 5.8
 without the premise `unb_lem_noports`, are listed in §1, "Statements added in record version 7", and
 the 24 statements added in record version 6 in "Statements added in record version 6". For each
 statement it gives the corresponding result of the paper (with the paper's numbering), the theorem
 that proves it, its module, the named premises it takes, and the axioms it uses.
 
-Documentation strings in the Lean files of the previous records cite results by their numbers in arXiv:2612.00720v6; the table in FORMALIZATION.md gives the corresponding numbers in the present version. The documentation strings of the modules added in this record (`EpRigidity/MAcc/`, `EpRigidity/MoCyc/`, `EpRigidity/KronRate/`, `EpRigidity/OVExt/`, `EpRigidity/MDisj/` and `EpRigidity/F82/R1/`) cite the present numbers, those of the version of the paper with Zenodo DOI 10.5281/zenodo.25552481, which becomes arXiv:2612.00720v7 (their documentation strings call it arXiv:2612.00720v7).
+Documentation strings in the Lean files of the records before version 8 cite results by their numbers in arXiv:2612.00720v6; the table in FORMALIZATION.md gives the corresponding numbers in the present version. The documentation strings of the modules added in record version 8 (`EpRigidity/MAcc/`, `EpRigidity/MoCyc/`, `EpRigidity/KronRate/`, `EpRigidity/OVExt/`, `EpRigidity/MDisj/` and `EpRigidity/F82/R1/`) cite the present numbers, those of the version of the paper with Zenodo DOI 10.5281/zenodo.25552481, which becomes arXiv:2612.00720v7 (their documentation strings call it arXiv:2612.00720v7). Those of the nine modules added in this record cite the present numbers without naming the version.
 
 Every statement is a `Prop`-valued `def`, and its proof is a theorem `<name>_holds : <name>`, except
 the eleven statements of Section 7, which are theorems (§1, §32). The statements are in
@@ -39,7 +41,9 @@ the eleven statements of Section 7, which are theorems (§1, §32). The statemen
   the named premises of `EpRigidity/Proofs/NoPorts.lean`. The premise `unb_lem_noports`
   (`EpRigidity/HypothesesV6.lean`) is proved from these hypotheses as `unb_lem_noports_holds`
   (`EpRigidity/Proofs/NoPortsLemma.lean`, §3.6).
-* the statements added in this record (§1, §27–§32): `EpRigidity/MAcc/Statements.lean`,
+* the statement added in this record (§1, §27): `EpRigidity/MAcc/Mod2p.lean` (`Mo_rem_2p`, the claim of Remark 3.4
+  on `MOD_{2p} ∘ MOD_2` circuits);
+* the statements added in record version 8 (§1, §27–§32): `EpRigidity/MAcc/Statements.lean`,
   `UpperStatements.lean`, `ProdStatements.lean` and `MoProdStatements.lean` (Remark 3.4, the
   paragraph after Theorem 3.40 and Proposition 7.3); `EpRigidity/MoCyc/Statement.lean` (Theorem
   3.44); `EpRigidity/KronRate/Defs.lean` (`KronRate.unb_rem_K2rate*`, the consequence of Theorem
@@ -54,7 +58,7 @@ the eleven statements of Section 7, which are theorems (§1, §32). The statemen
   `S8WP.lean`, `wp_ant26_Aa_bounds`, are also additional statements; the last is a bound from the
   cited preprint [Ant26] that the paper assumes and the development proves (§25).
 
-All 293 statements are proved, and each proof uses only the axioms `propext`, `Classical.choice` and
+All 294 statements are proved, and each proof uses only the axioms `propext`, `Classical.choice` and
 `Quot.sound`. Results of the cited preprints and of the cited literature enter only as named
 `Prop`s, taken as explicit premises of the statements (§3), never as axioms. Besides Lemma 9.6, the
 length bound of Lemma 9.5(iv) and Lemma 9.8(iii), which enter as named premises of Section 9 (§3.7), one
@@ -102,7 +106,7 @@ Section 7 (composite moduli above threshold gates)
   which needs network access. Running `lake exe cache get` beforehand downloads prebuilt Mathlib
   files and saves most of the build time. The build then checks every file of the development:
   the library `EpRigidity` has the roots `EpRigidity` and `EpRigidity.All`, and
-  `EpRigidity/All.lean` imports every proof module. The library has 604 modules; the check
+  `EpRigidity/All.lean` imports every proof module. The library has 613 modules; the check
   modules in `AxiomsCheck/` and `F82Check/` are not part of it.
 * To print the axioms of a theorem, put the following in a file in the unpacked directory and run
   `lake env lean <file>`:
@@ -128,9 +132,10 @@ Section 7 (composite moduli above threshold gates)
   ```
   Theorems inside a namespace are written with it, as in the column "proof" of §1;
   `open EpRigidity` makes the prefix `EpRigidity.` unnecessary. The files `AxiomsCheck/StatementAxioms.lean`
-  (the axioms of every proof listed in §1) and `AxiomsCheck/AllAxioms.lean` (every theorem of the
-  package, see §26) run these checks for the whole development, and the check modules added in this
-  record print the axioms of theorems of the new modules (§2, §26); they are not part of the library.
+  (the axioms of every proof listed in §1 except `Mo_rem_2p_holds`, which `AxiomsCheck/Mod2pAxioms.lean`
+  prints) and `AxiomsCheck/AllAxioms.lean` (every theorem of the package, see §26) run these checks for the
+  whole development, and the check modules added in record versions 8 and 9 print the axioms of theorems
+  of their modules (§2, §26); they are not part of the library.
 * Lean reserves large thread stacks. Under an address-space limit of 16 GiB per process, some
   modules fail with "failed to create thread"; building without such a limit, or with
   `LEAN_NUM_THREADS=1` and smaller thread stacks (the `lean` option `--tstack`), avoids this.
@@ -407,6 +412,25 @@ which are themselves theorems with standard axioms:
   gate with a `τ`-flat direction is active with probability at most `20.5τ`), proved as
   `act205_holds` (`V4/ActFinal.lean`); `nc_lem_flat_holds` is `nc_lem_flat_of_act act205_holds`.
 
+The following reductions, added in record version 9, prove named premises of §3.1 and §3.2 from those of
+§3.12; their modules are given relative to `EpRigidity/`:
+* `F82.BB_F3_rect_of_inputs : OAI_F3_inputs P → BB_F3_rect P` (`F82/NoToolkit.lean`), that is
+  `F82.BB_F3_rect_of_OAI : OAI_force_toolkit → OAI_F3_inputs P → BB_F3_rect P` (`F82/F3.lean`, [F,
+  Proposition 2.4] by the limiting argument of [F]) applied to `F82.OAI_force_toolkit_holds :
+  OAI_force_toolkit` (`F82/ForceLemmas.lean`), which proves the four conjuncts as `F82.force_attain`,
+  `F82.force_lift`, `F82.force_internal` and `F82.force_fourLeg`;
+* `F82.BB_F_L32_of_OAI : OAI_L32_row F → OAI_L32_split F → BB_F_L32 F` (`F82/L32.lean`), [F, Lemma 3.2]
+  for blocks of arbitrary sizes;
+* `F82.PlanarPricesHyp_of_OAIPrices : OAI_PlanarPrices → PlanarPricesHyp` and
+  `F82.ListPricesHyp_of_OAIPrices : OAI_ListPrices → ListPricesHyp` (`F82/NoToolkit.lean`), that is
+  `F82.PlanarPricesHyp_of_OAI` and `F82.ListPricesHyp_of_OAI` (`F82/PricesAssembly.lean`, with the premise
+  `OAI_force_toolkit`) applied to `F82.OAI_force_toolkit_holds`.
+
+The propositions of these three items are those of §3.12, in the namespace `EpRigidity.F82`. No statement of §1 changes. The statements with the hypotheses `RectPrices`,
+`PlanarPricesHyp` or `ListPricesHyp` keep them; by these reductions they also hold with `BB_F3_rect P` replaced by
+`F82.OAI_F3_inputs P`, and with `PlanarPricesHyp` and `ListPricesHyp` replaced by `F82.OAI_PlanarPrices` and
+`F82.OAI_ListPrices`.
+
 ### Statements added in record version 6
 
 Each statement `X_F`, `X_LP`, `X_noL33` or `X_F7` below is the statement `X` with the indicated
@@ -496,6 +520,24 @@ Further theorems of record version 7, all with standard axioms, except `BSV.Circ
 `AxiomsCheck/ENPAxioms.lean` and `AxiomsCheck/BSVAxioms.lean` print their axioms.
 
 ### Statements added in this record
+
+Record version 9 adds one statement, with no named premise. It formalizes the claim of Remark 3.4 on
+`MOD_{2p} ∘ MOD_2` circuits (§27). The documentation strings of its modules cite results by their
+numbers in the present version, without naming the version. No module of record version 8
+changed, except `EpRigidity/All.lean` and `EpRigidity/F82/All.lean`, which now also import the nine
+new modules (two in `EpRigidity/MAcc/`, seven in `EpRigidity/F82/`, see "Reductions"); no check module
+of record version 8 changed. The statement is in the namespace `EpRigidity`, as is its proof. Modules
+are given relative to `EpRigidity/`.
+
+| statement | result of the paper | proof | module | hypotheses | axioms |
+|---|---|---|---|---|---|
+| `Mo_rem_2p` | Remark 3.4, `MOD_{2p} ∘ MOD_2` circuits with any accepting set, for every odd prime `p` and `gcd(q, 2p) = 1`: `s + 1 ≥ exp(εn)` for `MOD_q^R`, `∅ ≠ R ⊊ ℤ_q` | `Mo_rem_2p_holds` | `MAcc/Mod2p.lean` | none | std |
+
+The check module `AxiomsCheck/Mod2pAxioms.lean` prints the axioms of `Mo_rem_2p_holds` and of the other
+theorems of the two new modules of `EpRigidity/MAcc/`; `F82Check/AxForce.lean` prints those of the
+reductions of "Reductions" (§26).
+
+### Statements added in record version 8
 
 Record version 8 adds 72 statements. They formalize Remark 3.4, the paragraph after Theorem 3.40
 and Proposition 7.3 with accepting set `{0}` (§27), Subsection 3.11 (§28), the consequence of
@@ -621,7 +663,7 @@ as in its signature; `c₀` is the exponent of the literal bound of the bottom g
 | `R1.rem76_zero` | Remark 7.6, accepting set `{0}` | `R1.rem76_zero` | `F82/R1/P73Dich.lean` | `W_thm1_Zr`, `W_lem51`, `W_lem61 (c₀ + 1)` | std |
 | `R1.rem76_compl` | Remark 7.6, accepting set `ℤ_m ∖ {0}` | `R1.rem76_compl` | `F82/R1/P73Dich.lean` | `W_thm1_ZN`, `W_lem51`, `W_lem61 (c₀ + 1)` | std |
 
-Further theorems of this record, which use no axiom other than `propext`, `Classical.choice` and
+Further theorems of record version 8, which use no axiom other than `propext`, `Classical.choice` and
 `Quot.sound` (§26):
 * Remark 3.4 (`EpRigidity/MAcc/`): `MAcc.isCRTProduct_zero` and `MAcc.isCRTProduct_singleton` (`{0}`
   and `{b}` are products under the Chinese remainder theorem); `MAcc.M_thm_of_prod`
@@ -690,7 +732,7 @@ checks all of them (§26).
 | `EpRigidity/Proofs/V5/*.lean` | the proofs of the statements of §10 (Section 5.7): `K2Prod*.lean`, `K2Block*.lean` and `K2Thm*.lean` |
 | `EpRigidity/Proofs/V6/*.lean` | the proofs of the statements of §11 (Section 5.8: the 17 modules `C11*.lean`) and of §23 (Section 9: the 13 modules `WP*.lean`) |
 | `EpRigidity/K2Dense/*.lean` | the proof of Lemma 5.18 (`unb_lem_K2dense_holds`, `Dense.lean`): a Jacobian criterion (`Jacobian.lean`), the Jacobian of `diag(t₀)M₀ ⋯ diag(t_r)M_r` (`ProductJacobian.lean`), monomial matrices and words (`Monomial.lean`), conjugation by diagonal and monomial matrices (`Weights.lean`), the first-order dimension count (`Tangent.lean`); the statements `unb_*_F` and their proofs (`Statements.lean`, `Holds.lean`); `All.lean` imports them (§1, §3.4) |
-| `EpRigidity/F82/*.lean` | [F, Lemma 3.3] (`F82.time_expansion`, `F82.BB_F_L33_holds`, `L33.lean`); [F, Lemma 6.1] from [F, Theorem 5.1] (`F82.BB_F6_of_F7`, `F6.lean`); the statements `*_noL33` (`NoL33.lean`) and `*_F7` (`NoF6.lean`) with their proofs; `All.lean` imports them (§1, §3.2) |
+| `EpRigidity/F82/*.lean` | [F, Lemma 3.3] (`F82.time_expansion`, `F82.BB_F_L33_holds`, `L33.lean`); [F, Lemma 6.1] from [F, Theorem 5.1] (`F82.BB_F6_of_F7`, `F6.lean`); the statements `*_noL33` (`NoL33.lean`) and `*_F7` (`NoF6.lean`) with their proofs; added in record version 9: the proposition `F82.OAI_force_toolkit`, which is proved, and the named premise `F82.OAI_F3_inputs` (`HypF3.lean`), `F82.OAI_L32_row` and `F82.OAI_L32_split` (`HypL32.lean`), `F82.OAI_PlanarPrices` and `F82.OAI_ListPrices` (`PricesAssembly.lean`, with `F82.PlanarPricesHyp_of_OAI` and `F82.ListPricesHyp_of_OAI`), `F82.BB_F3_rect_of_OAI` (`F3.lean`), the four force lemmas and `F82.OAI_force_toolkit_holds` (`ForceLemmas.lean`), `F82.BB_F_L32_of_OAI` with auxiliary lemmas in `F82.L32` (`L32.lean`), and `F82.BB_F3_rect_of_inputs`, `F82.PlanarPricesHyp_of_OAIPrices`, `F82.ListPricesHyp_of_OAIPrices` (`NoToolkit.lean`); `All.lean` imports them (§1, §3.2, §3.12) |
 | `EpRigidity/Combined/K2.lean` | the statements `unb_*_LP` (Section 5.7 with `ListPricesHyp` alone) and their proofs (§1, §10) |
 | `EpRigidity/ENP/*.lean` (10 modules and `All.lean`) | Section 6.8: the model, the premises and `enp_thm` (`Model.lean`); rational coefficients, integer weights, the circuit-to-description step, the tests, the step bound; the proof `enp_thm_holds` (`Main.lean`) (§1, §3.8) |
 | `EpRigidity/BSV/*.lean` (16 modules and `All.lean`) | Appendix B: Beneš routing, the machine model and records, the trace lemma, the encoding, circuits and Tseitin clauses, the column network, the clause list, Theorem B.1, the bound on `ℓ₂`, and the circuits for `TIME` and `MEM_i` (§1) |
@@ -700,6 +742,7 @@ checks all of them (§26).
 | `EpRigidity/Proofs/NoPortsFree.lean` | the statements `unb_*_F` of Section 5.8 without the premise `unb_lem_noports`, and their proofs (§1) |
 | `EpRigidity/MAcc/Statements.lean`, `UpperStatements.lean`, `ProdStatements.lean`, `MoProdStatements.lean` | Remark 3.4, the paragraph after Theorem 3.40 and Proposition 7.3: the circuit models with an arbitrary accepting set (`ModSymComputesIPqAcc`, `ModModComputesModqRAcc`), `ModSymComputesNegIPq`, the `AND` gates `andGate` and the circuits `ModAndComputesIPq`, `ModAndComputesNegIPq`, products under the Chinese remainder theorem `IsCRTProduct`, and the twelve statements (§1, §27) |
 | `EpRigidity/MAcc/Single.lean`, `Rep.lean`, `RepMo.lean`, `NegIP.lean`, `Upper.lean`, `ProdCover.lean`, `Prod.lean`, `MoProd.lean` | their proofs: the accepting sets `{b}` and `ℤ_m ∖ {b}` (`Single`); the repetition argument for Theorems 3.3 and 3.40 (`Rep`, `RepMo`); the lower bound of Remark 3.4(c) (`NegIP`); the upper bounds of Remark 3.4(a), (c) and Proposition 7.3 (`Upper`); Lemma 3.8 and Corollary 3.11 for an arbitrary set of residues (`MAcc.pp_poly_gen`, `MAcc.cover_gen`, `ProdCover`); Theorems 3.3 and 3.40 for products (`Prod`, `MoProd`) (§27) |
+| `EpRigidity/MAcc/Mod2pAlg.lean`, `Mod2p.lean` | added in record version 9: the statement `Mo_rem_2p` and its proof (§27); combinations of odd-parity gates over `ℤ_p` (`Mod2p.Comb`, closed under sums, products and powers) and the reduction of `MOD_{2p} ∘ MOD_2` circuits to `MOD_p ∘ MOD_2` circuits |
 | `EpRigidity/MoCyc/Statement.lean` | Subsection 3.11: `Mod6Mod3CyclicComputesModqR`, `MoThreshold23` and the statements `Mo_thm_cyclic_n0`, `Mo_thm_cyclic` (§1, §28) |
 | `EpRigidity/MoCyc/Collapse.lean`, `Restrict.lean`, `Visible.lean`, `Select.lean`, `Period.lean`, `Proof.lean` | the proof of Theorem 3.44: Steps 0 and 1 (`Collapse`, `Restrict`), Lemma 3.45 (`MoCyc.visible_dependency`, `Visible`), Step 2 (`Select`), the least period of `R` and Step 3 (`Period`), and the proofs `Mo_thm_cyclic_n0_holds` and `Mo_thm_cyclic_holds` (`Proof`) (§28) |
 | `EpRigidity/KronRate/Defs.lean`, `Proof.lean` | the consequence of Theorem 5.21 and Corollary 5.11: `K2RateBounds`, the statements `unb_rem_K2rate` and `unb_rem_K2rate_F7`, and their proofs (§1, §29) |
@@ -710,14 +753,16 @@ checks all of them (§26).
 | `EpRigidity/MDisj/Gates.lean`, `Main.lean`, `Cor.lean`, `Midpoint.lean`, `Price.lean`, `Rem.lean`, `BBR.lean` | their proofs: the spiky rank of the bottom gates (`Gates`); Theorem 6.14 (`Main`) and Corollary 6.15 (`Cor`) from `WilliamsDisjSpr`; `WilliamsDisjSpr` from `WilliamsPriceBound` (`Midpoint`), and Theorem 6.14 and Corollary 6.15 from `WilliamsPriceBound` (`Price`); Remark 6.16 (`Rem`, `BBR`) (§31) |
 | `EpRigidity/F82/R1/*.lean` (31 modules) | Section 7, in the namespace `EpRigidity.R1`: the circuit model (`Model.lean`, which Subsection 6.6 also uses), the named inputs (`Hyps.lean`, `C75Hyp.lean`, §3.11), and the eleven statements with their proofs, grouped as below (§1, §32) |
 | `AxiomsCheck/AllAxioms.lean` | not part of the library: prints the axioms of every theorem `*_holds` and checks that no theorem of the package uses other axioms (§26) |
-| `AxiomsCheck/StatementAxioms.lean` | not part of the library: `#print axioms` for every proof listed in §1 and for `F82.time_expansion` and `F82.BB_F6_of_F7` (§26) |
+| `AxiomsCheck/StatementAxioms.lean` | not part of the library: `#print axioms` for every proof listed in §1 except `Mo_rem_2p_holds` (printed by `AxiomsCheck/Mod2pAxioms.lean`), and for `F82.time_expansion` and `F82.BB_F6_of_F7` (§26) |
 | `AxiomsCheck/Remarks.lean` | not part of the library: checks by `rfl` that `unb_*_F` and `unb_*_LP` are the originals with the premises deleted, and that `wp_hyp_ant26_B` holds for the predicate that is always true and every `x₀ ≥ 18` |
-| `AxiomsCheck/MAccAxioms.lean` | not part of the library: `#print axioms` for the twelve proofs of §27 and four further theorems of `EpRigidity/MAcc/` (§26) |
+| `AxiomsCheck/MAccAxioms.lean` | not part of the library: `#print axioms` for the twelve proofs of §27 added in record version 8 and four further theorems of `EpRigidity/MAcc/` (§26) |
 | `AxiomsCheck/MoCycAxioms.lean` | not part of the library: `#print axioms` for every declaration of `EpRigidity/MoCyc/` (57 declarations, §26) |
 | `AxiomsCheck/KronRateAxioms.lean` | not part of the library: `#print axioms` for the two proofs of §29 (§26) |
 | `AxiomsCheck/OVExtAxioms.lean` | not part of the library: `#print axioms` for the 33 proofs of §30 (§26) |
 | `AxiomsCheck/MDisjAxioms.lean`, `MDisjCorAxioms.lean`, `MDisjPriceAxioms.lean`, `MDisjRemAxioms.lean` | not part of the library: `#print axioms` for the twelve proofs of §31 and six further theorems of `EpRigidity/MDisj/` (§26) |
 | `F82Check/AxR1.lean` | not part of the library: `#print axioms` for 122 declarations of `EpRigidity/F82/R1/`, among them the eleven statements of §32 (§26) |
+| `AxiomsCheck/Mod2pAxioms.lean` | not part of the library: `#print axioms` for the 27 theorems of `EpRigidity/MAcc/Mod2pAlg.lean` and `Mod2p.lean`, among them `Mo_rem_2p_holds` (§26) |
+| `F82Check/AxForce.lean` | not part of the library: `#print axioms` for `F82.OAI_force_toolkit_holds`, the four reductions of §1 added in record version 9 and the four force lemmas, with `example`s that pin their types (§26) |
 | `EpRigidity.lean` | imports the definitions, the hypotheses and the statements; a root of `lake build` |
 | `EpRigidity/All.lean` | imports every proof module; a root of `lake build` |
 
@@ -835,6 +880,9 @@ statements of Subsection 6.6 and Section 7, which use it only through the result
 they take as named premises (§3.10, §3.11). A statement that assumes `BB_F1_rect P` or
 `RectPrices P` holds for every such family `P`.
 
+
+Since record version 9, `BB_F3_rect` and `PlanarPricesHyp` are proved from the named premises of §3.12
+(`F82.BB_F3_rect_of_inputs`, `F82.PlanarPricesHyp_of_OAIPrices`); the statements above keep their premises.
 
 ### 3.2 Section 5
 
@@ -988,6 +1036,9 @@ additional statements `II_8_cost` and `II_13_cost`.
 The other ingredients from [F] that the lower bounds of Section 5 use, namely the supplier estimate
 in the proof of [F, Lemma 3.1] and the deduction in [F, §3.4] including its treatment of small
 orders, are proved in the development from the hypotheses above. They are not hypotheses.
+
+Since record version 9, `BB_F_L32` and `ListPricesHyp` are proved from the named premises of §3.12
+(`F82.BB_F_L32_of_OAI`, `F82.ListPricesHyp_of_OAIPrices`); the statements above keep their premises.
 
 ### 3.3 Used only by an additional statement
 
@@ -1275,6 +1326,51 @@ which lies within [Wil26a, Lemma 6.1]: that lemma allows `poly(n + S)` literal r
 The upper bounds `R1.prop73`, `R1.prop73_dvd`, `R1.rem74_zero`, `R1.rem74_compl`, `R1.rem74_fR` and
 `R1.rem74_fR_computes` take no named input.
 
+### 3.12 [F, Proposition 2.4] and [F, Lemma 3.2] in the form of OpenAI's Lean (`EpRigidity/F82/HypF3.lean`, `EpRigidity/F82/HypL32.lean`, `EpRigidity/F82/PricesAssembly.lean`)
+
+OpenAI's Lean library (openai/math at commit 92b516ef8e2abf66c3db7aa31438d3010bc7956f) proves [F,
+Proposition 2.4] only for an exact weighted swap whose two phases use the same matrix
+(`rectanglePrice_eq_of_twoPhases`), and [F, Lemma 3.2] only for blocks of one shape
+(`sparse_border_block_quotients`). It derives both from more general statements. The named premises
+below state those statements in the language of the package. Their documentation strings cite, at
+each part, the theorems of OpenAI's Lean from which they follow by elementary translations, by a text
+audit; the conditions of these theorems on the field and the plane hold for the family of OpenAI's plane
+`tangentPlane P₀` below. The library was read as text only; nothing in it was built or run.
+
+* `F82.OAI_force_toolkit`: four abstract lemmas on sublinear price functions of placements of four sites
+  in the Euclidean plane: the attainment of a normalized force, the lifting of a force through a
+  two-phase bound, the internal sites of a phase with grouped bounds, and the four-leg lower bound from a
+  force and a copying bound. They are OpenAI's `exists_attaining_normalized_force`,
+  `lift_two_phase_force`, `internal_eq_of_grouped_bounds` and `fourLeg_lowerBound_of_force_and_copy`. This
+  record proves them (`F82.OAI_force_toolkit_holds`). The proposition remains a premise only of the
+  intermediate reductions `F82.BB_F3_rect_of_OAI`, `F82.PlanarPricesHyp_of_OAI` and
+  `F82.ListPricesHyp_of_OAI`, which `F82.OAI_force_toolkit_holds` discharges.
+* `F82.OAI_F3_inputs` $P$, for a rectangle family $P$: there is a price `π W x` of every four-leg operator
+  `W` at every placement `x` with nine properties. (B0) The zero operator has price 0. (B1) At the
+  rectangle $S_\lambda$, $\Phi_{S_\lambda}(C_M) = 2^{\pi(\mathrm{phaseOp}\,M)(\mathrm{rectSites}\,\lambda)/(1+\lambda)}$
+  for $M\ne0$. (B2) Prices are sublinear in the placement. (B3) Moving one leg by $v$ costs at most
+  $m\|v\|$, with $m=\log_2 N$. (B4) A phase has the grouped bounds. (B5) The price of a two-phase
+  construction is at most the sum of the prices of its phases. (B6) A weighted swap costs at least $4m$
+  on the diameters. (B7) Price sublevel sets at a fixed placement contain the Zariski closure of their
+  nonzero points. (B8) A phase has the long-move copying bound. They hold for
+  `π W = (tangentPlane P₀).price (operatorRaw W)`, with `P₀` from OpenAI's `matrix_spectral_plane`.
+* `F82.OAI_L32_row` $\Psi$ and `F82.OAI_L32_split` $\Psi$, for a family $\Psi$ of the list test, at
+  $L=3/\sqrt m$. `OAI_L32_row` is OpenAI's `exists_row_quotient_of_sparse_border`: a row quotient of one
+  matrix of any shape in the closure of rank-plus-sparse matrices. `OAI_L32_split` is OpenAI's
+  `exists_diagonal_list_quotients`: the splitting of a row quotient of a block-diagonal matrix with blocks
+  of one shape into one quotient for each block, with ranks adding up.
+* `F82.OAI_PlanarPrices`: over every algebraically closed field there is a rectangle family $P$ with
+  `BB_F1_rect` $P$, `BB_F2_upper_rect` $P$ and `F82.OAI_F3_inputs` $P$.
+* `F82.OAI_ListPrices`: over every algebraically closed field there is a family $\Psi$ with the three
+  properties above for its rectangles, `PlacementPrices` $\Psi$, `F82.OAI_L32_row` $\Psi$ and
+  `F82.OAI_L32_split` $\Psi$.
+
+Read as text, OpenAI's library gives all of them, together with `BB_F1_rect`, `BB_F2_upper_rect` and
+`PlacementPrices`, for the one family induced by OpenAI's plane `tangentPlane P₀`. `BB_F3_rect`
+$P$ follows from `F82.OAI_F3_inputs` $P$ (`F82.BB_F3_rect_of_inputs`). `BB_F_L32` $\Psi$ follows from
+`F82.OAI_L32_row` $\Psi$ and `F82.OAI_L32_split` $\Psi$ (`F82.BB_F_L32_of_OAI`). `PlanarPricesHyp`
+and `ListPricesHyp` follow from `F82.OAI_PlanarPrices` and `F82.OAI_ListPrices` (§1, "Reductions").
+
 ## 4. Models, as formalized
 
 * **Matrices.** Matrices are `Matrix α β R`, with rows the outputs and columns the inputs. Kronecker
@@ -1548,7 +1644,7 @@ The upper bounds `R1.prop73`, `R1.prop73_dvd`, `R1.rem74_zero`, `R1.rem74_compl`
 
 The results of Sections 3.9, 3.10, 5.7 and 8 other than Theorem 8.59, Remark 5.6, Corollaries
 5.12–5.14 and the operation count for Proposition 5.16 are described in §8–§22; Theorem 8.59 with the
-constant `82` is described in §7. The statements added in this record are described in §27–§32.
+constant `82` is described in §7. The statements added in record versions 8 and 9 are described in §27–§32.
 
 | statement | result | content (Lean form) | proof route |
 |---|---|---|---|
@@ -2253,7 +2349,7 @@ deleted.
   `q^k` gates. So the bounds of Theorem 5.21 fail for singular `A`.
 
 The consequence `C_K(A^{⊗k}) = q^k k^{1/2±o(1)}` of Theorem 5.21 and Corollary 5.11, stated after the
-proof of Theorem 5.21, is the statement `KronRate.unb_rem_K2rate`, added in this record (§29). The
+proof of Theorem 5.21, is the statement `KronRate.unb_rem_K2rate`, added in record version 8 (§29). The
 following parts of Section 5.7 have no statements (§24): the dimension estimate in the proof of
 Lemma 5.18 and the remark that transvections attain the bound `q² − q`; the remark after Proposition
 5.20 that for even `q` and `r = q/2` it follows from Theorem 5.4 for every `k ≥ 1` with the constant
@@ -3629,7 +3725,7 @@ Section 9.5 (the limits of the method).
   scalings.
 * **Lemma 6.5.** The statement `I_12` treats a single `MOD_p` gate, that is, part (b) with `r = 1`,
   together with the monomial count of part (a) in that case. The statements `OVExt.lem65_a`,
-  `OVExt.lem65_b` (for every `r`) and `OVExt.lem65_c`, added in this record, state the whole lemma
+  `OVExt.lem65_b` (for every `r`) and `OVExt.lem65_c`, added in record version 8, state the whole lemma
   (§30).
 * **Theorems 6.8, 6.10, 6.12 and Corollary 6.13.**
   * The statements `I_13`, `I_15`, `I_15_two`, `I_15_G`, `I_14` and `I_14_asymptotic` treat prime
@@ -3647,7 +3743,7 @@ Section 9.5 (the limits of the method).
   * They omit the polynomial forms of Theorem 6.12(c) and the exact threshold case of Theorem 6.8(b),
     and `I_14_asymptotic` states Corollary 6.13 as explicit exponential lower bounds for Boolean inner
     product against `MOD_p ∘ THR`, `SUM ∘ ETHR` and `SUM ∘ THR` circuits.
-  * The statements added in this record (§30) state these results with the paper's bounds and
+  * The statements added in record version 8 (§30) state these results with the paper's bounds and
     constants: Theorem 6.8 with `k + 2` and `2^{βk}`, including the exact threshold case of (b) and
     exact threshold gates in mixed combinations; Theorem 6.10(b) as `(q−1)X ≥ 2^{βk} − 1`; Theorem
     6.12(b)–(d) with `16(2k+4)^6`, including the polynomial forms of (c); prime powers and
@@ -3841,10 +3937,10 @@ Section 9.5 (the limits of the method).
   `MOD_6` gates computing `MOD_5` (an instance of Theorem 3.40), the remarks that the bound is
   `2^{Ω(n)}` and that `ε` is far from optimal, and the paragraph on the relation to prior work; the
   argument of Remark 3.43 is proved inside its formal proof.
-* **The results formalized in this record.** For Remark 3.4, the paragraph after Theorem 3.40 and
-  Proposition 7.3 with accepting set `{0}`, Subsection 3.11, the consequence of Theorem 5.21 and
+* **The results formalized in record versions 8 and 9.** For Remark 3.4, the paragraph after Theorem 3.40
+  and Proposition 7.3 with accepting set `{0}`, Subsection 3.11, the consequence of Theorem 5.21 and
   Corollary 5.11, Section 6, Subsection 6.6 and Section 7, the differences between the paper and the
-  statements added in this record, and the parts of these results that are not formalized, are
+  statements added in these records, and the parts of these results that are not formalized, are
   listed in §27–§32.
 * **Not formalized.** The following items of the paper have no Lean statement:
   * the constant `17.6` of Theorem 8.59, which is formalized with `82` (and with `256`, above): it
@@ -3919,7 +4015,7 @@ Theorem 9.1. The additional statements `II_7_F7` and `II_12_cost_F7` (`EpRigidit
 ## 26. Axioms
 
 In a file importing `EpRigidity.All`, `#print axioms` gives exactly
-`[propext, Classical.choice, Quot.sound]` for each of the 293 theorems listed in §1 (for
+`[propext, Classical.choice, Quot.sound]` for each of the 294 theorems listed in §1 (for
 Theorem 8.59 these are `DT.V3_DT_holds`, `DT.V3_DT_asymp_holds` and `nc_thm_DT82_holds`; theorems
 inside a namespace are named as in §1, and for the eleven statements of Section 7 the theorems are
 the statements themselves). None depends on `sorryAx` or `Lean.ofReduceBool`. The same
@@ -3930,8 +4026,8 @@ axioms, since `nc_lem_flat_holds` is `nc_lem_flat_of_act act205_holds`. It also 
 auxiliary theorems `INT_L82_of_noports`, `not_admitsPorts_of_weakETH` and
 `C11Circ.netshiftBound_widen` of Section 5.8, none of which is used by a statement, for
 `noports_placeConcl`, and for
-`F82.time_expansion` and `F82.BB_F6_of_F7`. The theorems of the modules added in this record use no
-axiom other than these three. Their check modules print the axioms of the twelve proofs of §27 and
+`F82.time_expansion` and `F82.BB_F6_of_F7`. The theorems of the modules added in record version 8 use no
+axiom other than these three. Their check modules print the axioms of the twelve proofs of §27 added in that version and
 four further theorems (`AxiomsCheck/MAccAxioms.lean`), of all 57 declarations of
 `EpRigidity/MoCyc/` (`MoCycAxioms.lean`), of the two proofs of §29 (`KronRateAxioms.lean`), of the 33
 proofs of §30 (`OVExtAxioms.lean`), of the twelve proofs of §31 and six further theorems
@@ -3943,9 +4039,18 @@ package depends on an axiom other than these three and that the package declares
 second check covers the eleven theorems of Section 7, whose names do not end in `_holds`. The named
 premises of §3, including `BB_F_T12_Z3`, the four hypotheses of §3.6 and those of §3.10 and §3.11, are
 `Prop`-valued definitions without proofs; they are not axioms and occur only as premises of
-statements. The premises `unb_lem_K2dense` (§3.4) and `unb_lem_noports` (§3.6) and the named premise
+statements and of the reductions of §1, "Reductions" (since record version 9, `BB_F3_rect`, `BB_F_L32`,
+`PlanarPricesHyp` and `ListPricesHyp` are also conclusions of reductions from the named premises of §3.12). The premises `unb_lem_K2dense` (§3.4) and `unb_lem_noports` (§3.6) and the named premise
 `BB_F_L33` (§3.2) are `Prop`-valued definitions too, but they are proved (`unb_lem_K2dense_holds`,
 `unb_lem_noports_holds` from the four hypotheses of §3.6, and `F82.BB_F_L33_holds`).
+
+The modules added in record version 9 use no axiom other than these three either. The check module
+`AxiomsCheck/Mod2pAxioms.lean` prints the axioms of the 27 theorems of `EpRigidity/MAcc/Mod2pAlg.lean` and
+`Mod2p.lean`, among them `Mo_rem_2p_holds`. The check module `F82Check/AxForce.lean` prints the axioms of
+`F82.OAI_force_toolkit_holds`, the four force lemmas, `F82.BB_F3_rect_of_inputs`, `F82.BB_F_L32_of_OAI`,
+`F82.PlanarPricesHyp_of_OAIPrices` and `F82.ListPricesHyp_of_OAIPrices`. All nine use at most `propext`,
+`Classical.choice` and `Quot.sound`. The named premises of §3.12 are `Prop`-valued definitions without
+proofs; the proposition `F82.OAI_force_toolkit` listed there is proved.
 
 ## 27. Remark 3.4, the paragraph after Theorem 3.40, and Proposition 7.3 with accepting set `{0}`
 
@@ -4060,9 +4165,23 @@ def IsCRTProduct (m : ℕ) (A : Set (ZMod m)) : Prop :=
   complements of products, for which the paper does not extend Theorem 3.3, including the example
   `{0, 3, 4} ⊆ ℤ_6`; the discussion of mixed cores and of the weak degree; the one-party
   discussion for `m = 6`, which reduces the remaining accepting sets to the cyclic intervals of
-  Theorem 3.44 (§28); the claim that for every odd prime `p` and `gcd(q, 2p) = 1` every
-  `MOD_{2p} ∘ MOD_2` circuit computing `MOD_q`, with any accepting set, has `2^{Ω(n)}` gates; and the
-  discussion of bottom moduli `m'` that are neither powers of `2` nor powers of `3`. The eliminable accepting sets of Remark 3.4 are defined for Section 7 (§32).
+  Theorem 3.44 (§28); and the discussion of bottom moduli `m'` that are neither powers of `2` nor powers of `3`. The eliminable accepting sets of Remark 3.4 are defined for Section 7 (§32).
+
+### `MOD_{2p} ∘ MOD_2` circuits (`EpRigidity/MAcc/Mod2pAlg.lean`, `Mod2p.lean`; added in record version 9)
+
+* `Mo_rem_2p` (Remark 3.4, the claim on `MOD_{2p} ∘ MOD_2` circuits). For every odd prime `p` and every
+  `q ≥ 2` with `gcd(q, 2p) = 1` there are `ε > 0` and `n₀` such that for `n ≥ n₀` every
+  `MOD_{2p} ∘ MOD_2` circuit of size `s`, with any accepting set `A ⊆ ℤ_{2p}`, that computes `MOD_q^R` on
+  `{0,1}ⁿ` with `∅ ≠ R ⊊ ℤ_q` (`ModModComputesModqRAcc q (2p) 2 n s R A`) satisfies `s + 1 ≥ exp(εn)`.
+  The paper states `2^{Ω(n)}` gates for `MOD_q` with any accepting set; here `ε` and `n₀` are uniform in
+  `R` and `A`.
+* Proof (`Mo_rem_2p_holds`). As the paper says, the sum `S(x)` of the top gate, read modulo `2`, is a
+  single parity (`Mod2p.sum_mod2`). By the Chinese remainder theorem and Fermat's little theorem the top
+  gate accepts iff `F(x) = ∑_{(β, ρ) ∈ A'} [S mod 2 = β](1 − (S mod p − ρ)^{p−1}) ≠ 0` in `ℤ_p`, where `A'`
+  is the image of `A`, and `F` is a combination of at most `4p(s + 1)^{p−1}` odd-parity gates
+  (`Mod2p.Comb`, `Mod2pAlg.lean`), that is, a `MOD_p ∘ MOD_2` circuit with accepting set `ℤ_p ∖ {0}`.
+  Theorem 3.40 (`Mo_thm_holds`, with `m = p` and `m' = 2`) then gives the bound, with
+  `ε = ε_M / (2 D(p) (p − 1))`.
 
 ## 28. Subsection 3.11 (cyclic accepting sets for `MOD_6 ∘ MOD_3`)
 

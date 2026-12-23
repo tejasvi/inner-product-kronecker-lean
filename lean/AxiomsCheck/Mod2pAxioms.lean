@@ -1,0 +1,29 @@
+import EpRigidity.MAcc.Mod2p
+
+#print axioms EpRigidity.Mod2p.par_add
+#print axioms EpRigidity.Mod2p.bit_mul
+#print axioms EpRigidity.Mod2p.oddG_mul
+#print axioms EpRigidity.Mod2p.Comb.const
+#print axioms EpRigidity.Mod2p.Comb.gate
+#print axioms EpRigidity.Mod2p.Comb.mono
+#print axioms EpRigidity.Mod2p.Comb.congr_fun
+#print axioms EpRigidity.Mod2p.Comb.add
+#print axioms EpRigidity.Mod2p.Comb.smul
+#print axioms EpRigidity.Mod2p.Comb.sub_const
+#print axioms EpRigidity.Mod2p.Comb.const_sub
+#print axioms EpRigidity.Mod2p.sum_mul_sum_oddG
+#print axioms EpRigidity.Mod2p.Comb.mul
+#print axioms EpRigidity.Mod2p.powBound_add_one
+#print axioms EpRigidity.Mod2p.Comb.pow
+#print axioms EpRigidity.Mod2p.mem_indicator
+#print axioms EpRigidity.Mod2p.gate_comb
+#print axioms EpRigidity.Mod2p.Comb.finsum
+#print axioms EpRigidity.Mod2p.Comb.circuit
+#print axioms EpRigidity.Mod2p.gate_mod2
+#print axioms EpRigidity.Mod2p.par_zsmul
+#print axioms EpRigidity.Mod2p.par_finsum
+#print axioms EpRigidity.Mod2p.sum_mod2
+#print axioms EpRigidity.Mod2p.hom_topSum
+#print axioms EpRigidity.Mod2p.fermat_ind
+#print axioms EpRigidity.Mod2p.ind_comb
+#print axioms EpRigidity.Mo_rem_2p_holds

@@ -470,6 +470,8 @@ import EpRigidity.KronRate.Defs
 import EpRigidity.KronRate.Proof
 import EpRigidity.MAcc.MoProd
 import EpRigidity.MAcc.MoProdStatements
+import EpRigidity.MAcc.Mod2p
+import EpRigidity.MAcc.Mod2pAlg
 import EpRigidity.MAcc.NegIP
 import EpRigidity.MAcc.Prod
 import EpRigidity.MAcc.ProdCover

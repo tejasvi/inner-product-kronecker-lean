@@ -6,12 +6,23 @@ This is the Lean 4 formalization that accompanies the paper
 
 Result numbers are those of the version of the paper with Zenodo DOI 10.5281/zenodo.25552481, which becomes arXiv:2612.00720v7. That version uses the planar case of Theorem 1.2 of [1] as a theorem, where the earlier
 versions stated it as Hypothesis F, and adds Subsections 3.11 and 6.6 and Section 7. The documentation strings of the Lean files
-of the earlier versions of this record cite results by their numbers in arXiv:2612.00720v6; `FORMALIZATION.md` gives the
+of the versions of this record before version 8 cite results by their numbers in arXiv:2612.00720v6; `FORMALIZATION.md` gives the
 corresponding numbers: Sections 6.6, 6.7, 7, 8 and 9 of arXiv:2612.00720v6 are Sections 6.7, 6.8, 8, 9 and 10 of the present
 version, with the same numbers after the section number, and Theorem 6.14 there is Theorem 6.17 here. The documentation strings
-of the Lean files added in version 8 cite the present numbers.
+of the Lean files added in versions 8 and 9 cite the present numbers.
 
-Version 8 of the Zenodo record and tag `v8` of the GitHub repository add Lean files. In the modules `EpRigidity/MAcc/` and
+Version 9 of the Zenodo record and tag `v9` of the GitHub repository add Lean files. In `EpRigidity/MAcc/Mod2pAlg.lean` and
+`EpRigidity/MAcc/Mod2p.lean` they formalize, with no named input, the claim of Remark 3.4 on MOD_{2p} ∘ MOD_2 circuits: for every odd prime p and every
+q ≥ 2 with gcd(q, 2p) = 1, every MOD_{2p} ∘ MOD_2 circuit that computes MOD_q^R, for any ∅ ≠ R ⊊ ℤ_q and with any accepting set
+of the top gate, has 2^{Ω(n)} gates (`Mo_rem_2p`). In `EpRigidity/F82/` they prove the named premises `BB_F3_rect` and `BB_F_L32`,
+which do not follow from OpenAI's theorems by translation alone, from new named premises that, read as text, state more general
+theorems of OpenAI's library (`F82.BB_F3_rect_of_inputs`, `F82.BB_F_L32_of_OAI`); with them, `PlanarPricesHyp` and
+`ListPricesHyp` follow from named premises of the same kind (`F82.PlanarPricesHyp_of_OAIPrices`,
+`F82.ListPricesHyp_of_OAIPrices`). The new formal statement is listed in `STATEMENTS.md`. The 293 statements of version 8 are
+unchanged; of its modules, only `EpRigidity/All.lean` and `EpRigidity/F82/All.lean`, which import the nine new modules,
+changed. The new check modules `AxiomsCheck/Mod2pAxioms.lean` and `F82Check/AxForce.lean` print the axioms of theorems of the
+new modules. The section "Changes in this record" of `FORMALIZATION.md` lists all changes.
+Version 8, https://doi.org/10.5281/zenodo.25551138, and tag `v8` added Lean files. In the modules `EpRigidity/MAcc/` and
 `EpRigidity/MoCyc/` they formalize, with no named input, Remark 3.4 of the paper (Theorems 3.3 and 3.40 for accepting sets that
 are products under the Chinese remainder theorem and for their complements, the accepting sets {b} and ℤ_m ∖ {b}, the
 repetition argument and the bounds of parts (a)–(c)), the sentence after Theorem 3.40 on these accepting sets, Proposition 7.3
@@ -34,12 +45,15 @@ listed in `STATEMENTS.md`; the eleven of Section 7 are theorems. The 221 stateme
 only `EpRigidity/All.lean`, which now also imports the 76 new modules, changed. In `AxiomsCheck/`, `StatementAxioms.lean` also
 prints the axioms of the 72 new statements, and `MAccAxioms.lean`, `MoCycAxioms.lean`, `KronRateAxioms.lean`, `OVExtAxioms.lean`,
 `MDisjAxioms.lean`, `MDisjCorAxioms.lean`, `MDisjPriceAxioms.lean` and `MDisjRemAxioms.lean`, with `F82Check/AxR1.lean`, print
-those of theorems of the new modules. The section "Changes in this record" of `FORMALIZATION.md` lists all changes.
+those of theorems of the new modules.
 `FORMALIZATION.md` also reports, from reading as text the Lean libraries of OpenAI and Anthropic (the GitHub repositories
 openai/math and anthropics/formal-math, at fixed commits), which named premises follow from theorems of those libraries, and
 that the planar case of [1, Theorem 1.2] is a theorem of the OpenAI library without premises; that development was not checked:
 the libraries were read as text only, and nothing in them was built or run. The named premises added in version 8 were not
-part of that reading.
+part of that reading. Version 9 proves `BB_F3_rect` and `BB_F_L32`, which do not follow from OpenAI's theorems by translation
+alone, from new named premises that, read as text, state more general theorems of OpenAI's library. By the same reading,
+`PlanarPricesHyp`, `ListPricesHyp` and, for the one family named in `FORMALIZATION.md`, `RectPrices` then follow as wholes from
+theorems of OpenAI's library.
 Version 7, https://doi.org/10.5281/zenodo.25382083, and tag `v7` hold the record that the ancillary files of that version contain, with 221 formal statements; they
 formalize Theorem 6.17 relative to named premises and Appendix B, and prove Lemma 5.27 from four named premises.
 Version 6, https://doi.org/10.5281/zenodo.25180965, and tag `v6` accompany arXiv:2612.00720v6, with 213 formal statements.
@@ -48,11 +62,11 @@ https://doi.org/10.5281/zenodo.24873156, which, like tag `v4`, accompanies arXiv
 Version 3 of the Zenodo record, https://doi.org/10.5281/zenodo.24865502, and tag `v3` hold the formalization for
 arXiv:2612.00720v4, with 166 formal statements.
 
-The development contains 293 formal statements, all proved; some of them take named premises, explicit premises
+The development contains 294 formal statements, all proved; some of them take named premises, explicit premises
 that state results the development does not prove (see the section Assumptions below); in Section 7, where the statements are theorems, they are premises of the theorems, called named inputs. Some statements take as premises results
 that the development proves in other statements: the density assertion of Lemma 5.18 and Lemma 5.2, both proved since version 6,
 and Lemma 5.27, proved in version 7 from four named premises; `FORMALIZATION.md` names the statements without these premises.
-Eighteen of the 293 are additional statements, not results of the paper. The others cover Lemma 2.3, Theorem M (Theorem 3.3 of
+Eighteen of the 294 are additional statements, not results of the paper. The others cover Lemma 2.3, Theorem M (Theorem 3.3 of
 the paper), Corollary 3.6 and most of Remark 3.4, every numbered result of Sections 3.9, 3.10, 3.11, 5, 6.1–6.6, 7, 8 and 9 of
 the paper except those listed in `FORMALIZATION.md`, and the results of Sections 4, 6.7 and 6.8 listed there, among them Theorem
 6.17. For every theorem, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`, and the
@@ -106,7 +120,9 @@ conclusion of Lemma B.5 and the algorithms and the hierarchy step of Section 6.8
 some statements, is proved from four of these named premises. The development states no result of [1], not even the planar
 case of [1, Theorem 1.2]; the named premises for [2], [3] and [4] quote results of these preprints, some of which rest on [1].
 The proofs of the results that enter as named premises, in the works they come from, are not formalized; the development derives
-[2, Lemma 6.1] from [2, Theorem 5.1] for ℓ = 2, 3, and [2, Theorem 5.1] remains a named premise. In Section 5.8, Weak ETH, the
+[2, Lemma 6.1] from [2, Theorem 5.1] for ℓ = 2, 3, and [2, Theorem 5.1] remains a named premise; since version 9 it also
+derives [2, Proposition 2.4] for one matrix, by the limiting argument of [2], and [2, Lemma 3.2] from the named premises added in
+version 9, which remain named premises. In Section 5.8, Weak ETH, the
 algorithms and membership in E^NP are opaque predicates, so Corollary 5.38(ii) and Remark 5.39 have content only for the intended
 notions. In Section 6.8, as in Section 9, running times and membership in E^NP are not formalized and the machines enter as data,
 so the formal Theorem 6.17 checks the mathematics, the counting and the cost arithmetic, and its content depends on the premises
@@ -115,10 +131,14 @@ and operation counts are data constrained only by premises, so the formal Theore
 arithmetic; its content depends on these premises holding for the actual machines. That the language of Theorem 9.1 lies in E^NP
 is not formalized either.
 
+The named premises added in version 9, `F82.OAI_F3_inputs`, `F82.OAI_L32_row`, `F82.OAI_L32_split`, `F82.OAI_PlanarPrices`
+and `F82.OAI_ListPrices`, state, as read as text, theorems of OpenAI's Lean library; they are premises only of the reductions
+that prove `BB_F3_rect`, `BB_F_L32`, `PlanarPricesHyp` and `ListPricesHyp` from them.
+
 ## Contents
 
-In the Zenodo record, https://doi.org/10.5281/zenodo.25551138, the files are `FORMALIZATION.md`, this README, `LICENSE` and
-`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v8` holds the same files, with
+In the Zenodo record, https://doi.org/10.5281/zenodo.25568796, the files are `FORMALIZATION.md`, this README, `LICENSE` and
+`lean.tar.gz`, which unpacks into `lean/`. In the GitHub repository, tag `v9` holds the same files, with
 `lean.tar.gz` unpacked. Inside `lean/`, `STATEMENTS.md` lists every Lean statement with the result it formalizes, its module, its named premises and its axioms, and a statement `X` is proved by a theorem
 `X_holds`, possibly in a namespace; the eleven statements of Section 7 are theorems. The statements are in
 `EpRigidity/Statements/`, except the 24 added in version 6,
@@ -128,7 +148,8 @@ which are in `EpRigidity/K2Dense/Statements.lean`, `EpRigidity/F82/NoL33.lean`, 
 `EpRigidity/HypothesesV6.lean`, and the six statements `unb_*_F` of Section 5.8 in `EpRigidity/Proofs/NoPortsFree.lean`;
 and the 72 added in version 8, which are in `EpRigidity/MAcc/` (Remark 3.4, the sentence after Theorem 3.40 and Proposition
 7.3), `EpRigidity/MoCyc/Statement.lean` (Theorem 3.44), `EpRigidity/KronRate/Defs.lean` (the consequence of Theorem 5.21),
-`EpRigidity/OVExt/` (Section 6), `EpRigidity/MDisj/` (Subsection 6.6) and, as theorems, `EpRigidity/F82/R1/` (Section 7).
+`EpRigidity/OVExt/` (Section 6), `EpRigidity/MDisj/` (Subsection 6.6) and, as theorems, `EpRigidity/F82/R1/` (Section 7);
+and the one added in version 9, `Mo_rem_2p`, in `EpRigidity/MAcc/Mod2p.lean`.
 `unb_lem_K2dense`, `BB_F_L33` and `unb_lem_noports` were defined in those files, as premises or a named premise, before
 later versions proved them.
 
@@ -151,13 +172,14 @@ the file `AxiomsCheck/AllAxioms.lean`, which is not part of the library and so i
 them for every theorem whose name ends in `_holds` and checks that no theorem of the package uses an axiom other than
 `propext`, `Classical.choice` and `Quot.sound`: run it in `lean/`, after `lake build`, with
 `lake env lean AxiomsCheck/AllAxioms.lean`, and run in the same way `AxiomsCheck/StatementAxioms.lean`, which prints the
-axioms of the 293 proofs and of `F82.time_expansion` and `F82.BB_F6_of_F7`, `AxiomsCheck/ENPAxioms.lean` and
+axioms of the 293 proofs of version 8 and of `F82.time_expansion` and `F82.BB_F6_of_F7`, `AxiomsCheck/ENPAxioms.lean` and
 `AxiomsCheck/BSVAxioms.lean`, which print those of the theorems of Section 6.8 and Appendix B, the check modules of version 8,
 `AxiomsCheck/MAccAxioms.lean`, `MoCycAxioms.lean`, `KronRateAxioms.lean`, `OVExtAxioms.lean`, `MDisjAxioms.lean`,
-`MDisjCorAxioms.lean`, `MDisjPriceAxioms.lean`, `MDisjRemAxioms.lean` and `F82Check/AxR1.lean`, which print those of theorems
-of the new modules, and `AxiomsCheck/Remarks.lean`, which makes the checks by `rfl`. The eleven theorems of Section 7, whose
+`MDisjCorAxioms.lean`, `MDisjPriceAxioms.lean`, `MDisjRemAxioms.lean` and `F82Check/AxR1.lean`, and those of version 9,
+`AxiomsCheck/Mod2pAxioms.lean` (which also prints those of `Mo_rem_2p_holds`) and `F82Check/AxForce.lean`, which print those
+of theorems of the new modules, and `AxiomsCheck/Remarks.lean`, which makes the checks by `rfl`. The eleven theorems of Section 7, whose
 names do not end in `_holds`, are covered by the check of `AllAxioms.lean` that no theorem of the package uses another axiom. Lean reserves large thread stacks: under an address-space limit of 16 GiB per process, some modules fail with
-"failed to create thread", and `FORMALIZATION.md` says how to avoid this. This release was checked by compiling every module from source with `lean` in dependency order, from an empty olean directory, with the options of the lakefile and the pinned Mathlib; `lake` itself was not run. All 618 Lean files of `lean.tar.gz` compiled without error; the 76 modules added in this record print no messages, and the modules of the previous record print the same warnings as in its own build.
+"failed to create thread", and `FORMALIZATION.md` says how to avoid this. This release was checked by compiling every module from source with `lean` in dependency order, from an empty olean directory, with the options of the lakefile and the pinned Mathlib; `lake` itself was not run. All 629 Lean files of `lean.tar.gz` compiled without error; the nine modules added in this record print no messages, its two check modules print only their axiom lines, and the files of the previous record print the same output as in its own build, except `AxiomsCheck/AllAxioms.lean`, whose report now also covers the new theorems.
 
 ## References
 
